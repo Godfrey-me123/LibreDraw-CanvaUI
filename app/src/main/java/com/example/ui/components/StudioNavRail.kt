@@ -1,10 +1,10 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +34,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.viewmodel.StudioPanelTab
 
+private data class RailItem(
+    val tab: StudioPanelTab,
+    val label: String,
+    val icon: ImageVector
+)
+
+/**
+ * Canva-style left vertical icon rail.
+ * Selected item opens the matching studio panel; tap again to close.
+ */
 @Composable
 fun StudioNavRail(
     activeTab: StudioPanelTab,
@@ -48,26 +58,47 @@ fun StudioNavRail(
         RailItem(StudioPanelTab.BACKGROUND, "BG", Icons.Default.Wallpaper),
         RailItem(StudioPanelTab.PROPERTIES, "Edit", Icons.Default.Tune),
         RailItem(StudioPanelTab.MAGIC, "Magic", Icons.Default.AutoAwesome),
-        RailItem(StudioPanelTab.CHAT, "AI Chat", Icons.Default.Chat)
+        RailItem(StudioPanelTab.CHAT, "AI Chat", Icons.Default.Chat),
     )
 
     NavigationRail(
-        modifier = modifier.width(72.dp).fillMaxHeight(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier
+            .width(72.dp)
+            .fillMaxHeight()
+            .background(MaterialTheme.colorScheme.surface),
+        containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
-            modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             items.forEach { item ->
                 val selected = activeTab == item.tab
                 NavigationRailItem(
                     selected = selected,
-                    onClick = { onSelectTab(if (selected) StudioPanelTab.NONE else item.tab) },
-                    icon = { Icon(imageVector = item.icon, contentDescription = item.label, modifier = Modifier.size(22.dp)) },
-                    label = { Text(text = item.label, fontSize = 10.sp, textAlign = TextAlign.Center, maxLines = 1) },
+                    onClick = {
+                        onSelectTab(if (selected) StudioPanelTab.NONE else item.tab)
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = item.label,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            textAlign = TextAlign.Center,
+                            maxLines = 1
+                        )
+                    },
                     colors = NavigationRailItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
                         selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -76,10 +107,8 @@ fun StudioNavRail(
                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
-                Spacer(modifier = Modifier.height(2.dp))
             }
+            Spacer(Modifier.weight(1f))
         }
     }
 }
-
-private data class RailItem(val tab: StudioPanelTab, val label: String, val icon: ImageVector)
