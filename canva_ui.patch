@@ -1,0 +1,218 @@
+From 5211465988da99342d7378dd35a9c5079d24bdcf Mon Sep 17 00:00:00 2001
+From: Grok <grok@x.ai>
+Date: Thu, 24 Dec 2026 10:53:48 +0000
+Subject: [PATCH] Wire Canva-style left rail, Elements panel, and design size
+ presets
+
+- StudioPanelTab: ELEMENTS, TEXT, UPLOADS
+- PdfEditorScreen: left StudioNavRail + Elements panel
+- HomeScreen: Create a design presets (Instagram, Presentation, Poster, etc.)
+- ElementsPanel: build-safe Material icons
+---
+ .../main/java/com/example/ui/HomeScreen.kt    |  87 +++++++++----
+ .../java/com/example/ui/PdfEditorScreen.kt    | 123 +++++++++++++-----
+ .../example/ui/components/ElementsPanel.kt    |   3 +
+ .../example/viewmodel/PdfEditorViewModel.kt   |   3 +
+ 4 files changed, 161 insertions(+), 55 deletions(-)
+
+diff --git a/app/src/main/java/com/example/ui/HomeScreen.kt b/app/src/main/java/com/example/ui/HomeScreen.kt
+index 809dabd..037c142 100644
+--- a/app/src/main/java/com/example/ui/HomeScreen.kt
++++ b/app/src/main/java/com/example/ui/HomeScreen.kt
+@@ -1038,23 +1038,39 @@ private fun ThumbnailFrame(
+ 
+ @OptIn(ExperimentalLayoutApi::class)
+ @Composable
++private data class DesignPreset(
++    val id: String,
++    val label: String,
++    val subtitle: String,
++    val widthPt: Float,
++    val heightPt: Float,
++    val defaultPages: Int = 1
++)
++
++private val canvaStylePresets = listOf(
++    DesignPreset("ig_post", "Instagram Post", "1080 × 1080", 612f, 612f),
++    DesignPreset("ig_story", "Instagram Story", "1080 × 1920", 344f, 612f),
++    DesignPreset("presentation", "Presentation", "16:9 landscape", 792f, 445f, defaultPages = 5),
++    DesignPreset("poster", "Poster", "A3 portrait", 842f, 1191f),
++    DesignPreset("a4", "A4 Document", "210 × 297 mm", 595f, 842f),
++    DesignPreset("letter", "Letter", "8.5 × 11 in", 612f, 792f),
++    DesignPreset("facebook", "Facebook Post", "1200 × 630", 680f, 357f),
++    DesignPreset("youtube", "YouTube Thumbnail", "1280 × 720", 720f, 405f)
++)
++
+ private fun CreateNewPdfDialog(
+     onDismiss: () -> Unit,
+     onCreate: (title: String, widthPt: Float, heightPt: Float, pageCount: Int, bgColorArgb: Long?) -> Unit
+ ) {
+-    var title by remember { mutableStateOf("Untitled Document") }
+-    var selectedFormat by remember { mutableStateOf("Letter") }
++    var title by remember { mutableStateOf("Untitled Design") }
++    var selectedPresetId by remember { mutableStateOf("a4") }
+     var landscape by remember { mutableStateOf(false) }
+     var pages by remember { mutableIntStateOf(1) }
+     var selectedBgColor by remember { mutableStateOf<Long?>(null) }
+ 
+-    val baseDims = when (selectedFormat) {
+-        "A4" -> 595f to 842f
+-        "Legal" -> 612f to 1008f
+-        else -> 612f to 792f
+-    }
+-    val wPt = if (landscape) baseDims.second else baseDims.first
+-    val hPt = if (landscape) baseDims.first else baseDims.second
++    val preset = canvaStylePresets.firstOrNull { it.id == selectedPresetId } ?: canvaStylePresets[4]
++    val wPt = if (landscape) preset.heightPt else preset.widthPt
++    val hPt = if (landscape) preset.widthPt else preset.heightPt
+ 
+     Dialog(
+         onDismissRequest = onDismiss,
+@@ -1066,17 +1082,23 @@ private fun CreateNewPdfDialog(
+             color = MaterialTheme.colorScheme.surface,
+             tonalElevation = 6.dp,
+             modifier = Modifier
+-                .fillMaxWidth(0.92f)
+-                .widthIn(max = 420.dp)
++                .fillMaxWidth(0.92f)
++                .widthIn(max = 440.dp)
+         ) {
+             Column(
+                 modifier = Modifier
+                     .fillMaxWidth()
+                     .padding(24.dp),
+                 verticalArrangement = Arrangement.spacedBy(12.dp)
+             ) {
+                 Text(
+-                    text = "Create New PDF",
++                    text = "Create a design",
+                     style = MaterialTheme.typography.headlineSmall,
+                     color = MaterialTheme.colorScheme.onSurface
+                 )
++                Text(
++                    text = "Choose a size like Canva, then customize",
++                    style = MaterialTheme.typography.bodySmall,
++                    color = MaterialTheme.colorScheme.onSurfaceVariant
++                )
+ 
+                 Column(
+                     modifier = Modifier
+@@ -1086,50 +1108,62 @@ private fun CreateNewPdfDialog(
+                     verticalArrangement = Arrangement.spacedBy(12.dp)
+                 ) {
+                     Text("Document Title", style = MaterialTheme.typography.labelMedium)
+                     OutlinedTextField(
+                         value = title,
+                         onValueChange = { title = it },
+-                        placeholder = { Text("Untitled Document") },
++                        placeholder = { Text("Untitled Design") },
+                         singleLine = true,
+                         modifier = Modifier.fillMaxWidth()
+                     )
+ 
+-                    Text("Page Size", style = MaterialTheme.typography.labelMedium)
++                    Text("Popular sizes", style = MaterialTheme.typography.labelMedium)
+                     FlowRow(
+                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+-                        verticalArrangement = Arrangement.spacedBy(4.dp)
++                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                     ) {
+-                        for (fmt in listOf("Letter", "A4", "Legal")) {
++                        canvaStylePresets.forEach { p ->
+                             FilterChip(
+-                                selected = selectedFormat == fmt,
+-                                onClick = { selectedFormat = fmt },
+-                                label = { Text(fmt, maxLines = 1, softWrap = false) }
++                                selected = selectedPresetId == p.id,
++                                onClick = {
++                                    selectedPresetId = p.id
++                                    pages = p.defaultPages
++                                    if (p.id in listOf("ig_post", "ig_story", "facebook", "youtube", "presentation")) {
++                                        landscape = false
++                                    }
++                                },
++                                label = {
++                                    Column {
++                                        Text(p.label, maxLines = 1, softWrap = false)
++                                        Text(p.subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
++                                    }
++                                }
+                             )
+                         }
+                     }
+ 
+                     Text("Orientation", style = MaterialTheme.typography.labelMedium)
+                     FlowRow(
+                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                         verticalArrangement = Arrangement.spacedBy(4.dp)
+                     ) {
+                         FilterChip(
+                             selected = !landscape,
+                             onClick = { landscape = false },
+                             label = { Text("Portrait", maxLines = 1, softWrap = false) }
+                         )
+                         FilterChip(
+                             selected = landscape,
+                             onClick = { landscape = true },
+                             label = { Text("Landscape", maxLines = 1, softWrap = false) }
+                         )
+                     }
+ 
+                     Row(
+                         modifier = Modifier.fillMaxWidth(),
+                         verticalAlignment = Alignment.CenterVertically,
+                         horizontalArrangement = Arrangement.SpaceBetween
+                     ) {
+                         Text("Pages: $pages", style = MaterialTheme.typography.labelLarge)
+                         Row {
+                             OutlinedButton(onClick = { pages = (pages - 1).coerceAtLeast(1) }) { Text("-") }
+                             Spacer(Modifier.width(6.dp))
+-                            OutlinedButton(onClick = { pages = (pages + 1).coerceAtMost(10) }) { Text("+") }
++                            OutlinedButton(onClick = { pages = (pages + 1).coerceAtMost(20) }) { Text("+") }
+                         }
+                     }
+ 
+-                    Text("Paper Tone", style = MaterialTheme.typography.labelMedium)
++                    Text("Background", style = MaterialTheme.typography.labelMedium)
+                     val paperColors = listOf<Pair<Long?, String>>(
+                         null to "White",
+                         0xFFFFFBF0L to "Cream",
+-                        0xFFF1F5F9L to "Slate"
++                        0xFFF1F5F9L to "Slate",
++                        0xFF0F172AL to "Dark"
+                     )
+                     FlowRow(
+                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                         verticalArrangement = Arrangement.spacedBy(4.dp)
+                     ) {
+                         for ((cVal, label) in paperColors) {
+                             FilterChip(
+                                 selected = selectedBgColor == cVal,
+                                 onClick = { selectedBgColor = cVal },
+                                 label = { Text(label, maxLines = 1, softWrap = false) }
+                             )
+                         }
+                     }
+                 }
+ 
+                 Row(
+                     modifier = Modifier.fillMaxWidth(),
+                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                     verticalAlignment = Alignment.CenterVertically
+                 ) {
+                     TextButton(onClick = onDismiss) { Text("Cancel") }
+                     Button(
+                         onClick = {
+-                            onCreate(title.ifBlank { "Untitled Document" }, wPt, hPt, pages, selectedBgColor)
++                            onCreate(title.ifBlank { "Untitled Design" }, wPt, hPt, pages, selectedBgColor)
+                         },
+                         modifier = Modifier.testTag("btn_confirm_create_pdf")
+                     ) {
+-                        Text("Create")
++                        Text("Create design")
+                     }
+                 }
+             }
+         }
+     }
+ }
