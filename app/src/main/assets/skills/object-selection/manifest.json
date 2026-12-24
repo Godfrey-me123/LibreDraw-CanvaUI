@@ -1,0 +1,15 @@
+{
+  "id": "object-selection",
+  "name": "Object Selection",
+  "version": "1.0.0",
+  "description": "Selects elements by ID, category, or Magic Studio segmentation tools (point, box, lasso, brush).",
+  "category": "Selection",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["get_page_content", "select_element"],
+  "optionalTools": ["select_all_elements", "invert_selection", "select_by_category", "run_magic_detect", "set_magic_tool_mode"],
+  "dependencies": [],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["select", "pick", "choose", "highlight", "lasso", "mask", "segment", "stamp", "logo", "person", "signature", "object", "region"]
+}

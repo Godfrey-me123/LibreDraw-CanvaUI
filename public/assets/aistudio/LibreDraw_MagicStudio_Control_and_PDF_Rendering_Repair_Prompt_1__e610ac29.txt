@@ -1,0 +1,317 @@
+LIBREDRAW — TARGETED MAGIC STUDIO CONTROL + PDF RENDERING REPAIR
+GOOGLE AI STUDIO IMPLEMENTATION PROMPT
+
+IMPORTANT PROJECT CONTEXT
+This is an existing native Android/Kotlin/Jetpack Compose PDF and image editor called LibreDraw. The Magic Studio feature is already working reasonably well. MobileSAM has already been uploaded/imported by the user. Gemini is already integrated into the project and must remain the primary semantic visual-understanding service.
+
+This is a targeted repair and capability upgrade. Do NOT rebuild the application, replace working systems, redesign unrelated screens, or remove existing functionality. First inspect the current source project and trace the actual implementations. Do not treat the APK as source code. The uploaded debug APK can be used for package/dependency/build inspection, but make source changes only in the existing project files.
+
+PRIMARY OBJECTIVES
+A. Give users direct, predictable control over Magic Studio selection and editing.
+B. Make selection, object lifting, background replacement/removal, reconstruction and cloning usable with touch or stylus.
+C. Fix PDF pages that render black, lose text, or fail to display tables and their contents.
+D. Preserve existing working Magic Studio behavior, Gemini integration, MobileSAM integration, document fidelity and unrelated UI/logic.
+
+MANDATORY FIRST STEP — AUDIT BEFORE EDITING
+1. Inspect the existing project and identify the real source of truth for:
+   - Magic Studio tools, selection state and gestures.
+   - Canvas rendering, coordinate transforms, zoom and pan.
+   - PdfElement/layer model and selection masks.
+   - Gemini visual understanding and existing prompts/client.
+   - MobileSAM model manager, encoder/decoder sessions, preprocessing, postprocessing and mask output.
+   - Background inpainting (LaMa/OpenCV) and clone/repair logic.
+   - PDF parsing, text extraction, page rendering, graphics state, color handling, tables and export.
+2. Trace the full path from user gesture to selection mask, object/layer operation, preview and final export.
+3. Reuse existing classes and models. Do not create duplicate selection engines, duplicate AI clients, duplicate model registries or parallel renderers.
+4. Identify exact root causes before changing code. Do not hide failures with generic fallback rendering.
+5. Return a concise audit of the root causes and exact files to be changed, then implement the fixes. Do not stop after giving recommendations.
+
+PART 1 — MAGIC STUDIO: USER-CONTROLLED SELECTION
+
+The user must not be limited to tapping an object. Keep current tap/object selection as a quick selection method, but add reliable manual selection methods:
+
+1. RECTANGULAR MARQUEE
+   - User presses and drags to draw a rectangle around any area.
+   - Show a live visible outline while dragging.
+   - On completion, show draggable corner and edge handles.
+   - Allow moving, resizing, adjusting and confirming the rectangle.
+   - Support add-to-selection and subtract-from-selection modes.
+   - Provide clear selection and invert selection actions.
+
+2. FREEHAND LASSO
+   - User draws an irregular outline using a finger or stylus.
+   - Show the live path.
+   - Close the path reliably when the user finishes.
+   - Smooth noisy points without changing the intended boundary excessively.
+   - Allow undo-last stroke, cancel and confirm.
+   - Convert the closed path into a usable selection mask.
+
+3. POLYGON LASSO
+   - Tap to add vertices and show connecting lines.
+   - Close/finish the polygon with a clear action.
+   - Undo the last vertex and cancel.
+   - Support add/subtract selection modes.
+
+4. BRUSH SELECTION
+   - Paint over the area to select it.
+   - Adjustable brush size and hardness/edge softness.
+   - Add and subtract modes.
+   - Eraser for removing portions of the selection.
+   - Undo/redo strokes.
+   - Show a clear selection overlay (for example, a translucent colored overlay or marching-ants boundary) without permanently changing source pixels.
+
+5. EXISTING QUICK OBJECT SELECTION
+   - Keep the current tap-to-select/object selection behavior.
+   - Allow Gemini to interpret the user's target description and identify the intended object within a manually drawn region.
+   - Use MobileSAM to produce/refine the pixel-accurate mask.
+   - Do not pretend Gemini's bounding box or text description is a precise segmentation mask.
+   - If MobileSAM fails, show a meaningful error and retain the user's manual selection rather than losing it.
+
+PART 2 — SELECTION TRANSFORM, MASK AND GESTURE RELIABILITY
+
+1. Store selection paths, masks and object geometry in document/source coordinates, not screen coordinates.
+2. Correctly map pointer input through zoom, pan, page scaling, rotation and viewport transforms.
+3. Ensure selection remains aligned with the original pixels when zooming or panning.
+4. Selection editing must not accidentally trigger page pan, object movement, text editing or pinch zoom.
+5. Define explicit active-tool modes and gesture ownership:
+   - Select/tap
+   - Rectangle
+   - Freehand lasso
+   - Polygon lasso
+   - Brush select
+   - Brush erase/subtract
+   - Move/transform
+   - Pan/zoom
+6. Preserve pinch-to-zoom and two-finger pan. Do not break existing canvas navigation.
+7. Add a common mask operation layer supporting union/add, subtract, intersect, invert, feather, expand, contract and refine edges where supported.
+8. Do not silently convert a soft mask to a crude rectangle.
+9. Make selection state clear and predictable:
+   - Select all relevant pixels in a region.
+   - Deselect/clear selection.
+   - Invert selection.
+   - Add to selection.
+   - Subtract from selection.
+   - Restore previous selection where undo history permits.
+10. Provide undo/redo for selection changes and destructive edits.
+
+PART 3 — MAGIC STUDIO EDITING TOOLS
+
+Keep the existing Magic Studio tools that already work. Extend them with the following real editing controls:
+
+A. LIFT / EXTRACT SELECTED OBJECT
+- Provide a clear “Lift object” or “Extract to layer” action.
+- Extract only the selected pixels into an independent layer with transparency.
+- Preserve original pixel detail, transparency and edge quality.
+- Keep the original source recoverable and support undo.
+- Let the user move, resize, rotate, duplicate, copy, paste, reorder and delete the lifted layer.
+- Do not replace the object with a generated approximation when original pixels can be preserved.
+
+B. RESIZE AND TRANSFORM
+- Show a bounding box around selected objects/layers.
+- Provide visible corner and edge handles.
+- Support move, resize, rotate and proportional resize (with an explicit aspect-ratio lock).
+- Allow numeric width/height where the existing UI architecture supports it.
+- Keep transform handles responsive at different zoom levels.
+- Transform in document coordinates and preserve image quality.
+- Do not confuse the selection boundary with the actual layer boundary.
+
+C. REMOVE / REPLACE BACKGROUND
+- Allow the user to select the foreground object or the background.
+- Include “Select subject”, “Select background”, “Invert selection” and manual correction.
+- Allow background removal to transparency.
+- Allow background replacement with a selected color, image or existing document content.
+- Show a preview before committing.
+- Use MobileSAM for mask refinement when available.
+- Use Gemini for semantic understanding only; do not use Gemini as a substitute for a pixel mask.
+- Use LaMa or the existing OpenCV inpainting fallback only for the exact removed region when the user chooses background repair/fill.
+- Preserve foreground pixels and fine edges, including hair, signatures, logos and thin details.
+- Never inpaint the foreground object accidentally.
+
+D. CLONE / HEAL / BACKGROUND REPAIR
+- Add a Photoshop-like clone brush workflow if no equivalent reliable tool exists.
+- User chooses a source sampling point/area, then paints over a destination area.
+- Clearly display the source marker and brush cursor.
+- Support adjustable brush size, hardness, opacity and alignment mode.
+- Support continuous aligned sampling and fixed source sampling if practical.
+- Add undo/redo and preview.
+- Keep clone sampling within the intended source layer/page and handle page boundaries safely.
+- Add a healing/repair mode if the current architecture supports it, but do not label simple copying as healing.
+- Do not use AI inpainting for ordinary clone-brush strokes; the user expects sampled pixels to be copied/blended predictably.
+
+E. COLOR PICKER / COLOR REPLACEMENT
+- Add an eyedropper that samples the actual rendered/source pixel color at the tapped location.
+- Show the sampled color and allow it to be applied to a background, shape, brush or replacement fill.
+- Support alpha/transparency where appropriate.
+- Do not sample the selection overlay, handles or UI chrome.
+- Provide tolerance/feather controls for contiguous or similar-color background selection if supported.
+- Preserve the original image until the user commits the operation.
+
+F. RECONSTRUCT / REPLACE SELECTED REGION
+- Let users select a region and choose a reconstruction or replacement action.
+- Offer suitable operations: remove selected object and repair background, replace with solid color, replace with image, or reconstruct a selected region.
+- Keep the original source recoverable.
+- Show before/after preview and allow cancel.
+- Restrict inpainting to the intended mask, with padding only when technically required.
+- Never overwrite the original source destructively.
+- If the user selects a region containing multiple objects, do not silently merge them into one object. Let the user refine the selection or choose the intended object.
+
+PART 4 — DECORATIVE / ARTISTIC TEXT VS NORMAL TEXT
+
+Some PDFs contain decorative or artistic lettering, logos, outlined text, text embedded in artwork, or custom display typography. These must not be treated as ordinary body text.
+
+1. During PDF analysis, classify content into:
+   - Native editable text.
+   - Decorative/display typography.
+   - Text converted to vector outlines.
+   - Text embedded in raster artwork.
+   - Logos/graphic marks that resemble text.
+2. Preserve decorative text appearance, including shape, outline, fill, shadows, spacing, rotation, distortion and effects.
+3. Do not replace decorative lettering with a generic normal font.
+4. When native text is editable and its font is available, preserve the original font and text properties.
+5. When font data is unavailable or the text is outlined/embedded in artwork, preserve the visual appearance as a vector/raster object and allow object-level transform. Do not claim it is fully text-editable.
+6. For text that can be safely reconstructed, provide a clear distinction between:
+   - Edit text content.
+   - Change font/style.
+   - Preserve as artwork.
+7. Keep text geometry aligned with the original page. Do not introduce incorrect font substitutions or reflow.
+8. Do not OCR decorative artwork and place duplicate text over the original.
+
+PART 5 — CRITICAL PDF BUG: BLACK PAGES, MISSING TEXT AND TABLES
+
+This is a high-priority correctness issue. PDFs currently show black colors/black areas and text is missing, especially pages containing tables. Fix the actual cause in the existing PDF pipeline.
+
+Do not solve this by rasterizing every PDF page or by replacing all pages with screenshots. Preserve native PDF text, vectors, images, tables and editability whenever possible.
+
+A. TRACE THE FULL PDF PIPELINE
+Inspect and test:
+- PDF loading and page parsing.
+- PDFBox Android rendering and graphics engine.
+- Text extraction and text-position mapping.
+- Native vector/path extraction.
+- Image XObject extraction and color decoding.
+- Graphics state stack and save/restore behavior.
+- Fill/stroke colors, alpha, blend modes, clipping paths and transparency groups.
+- Color spaces: DeviceGray, DeviceRGB, DeviceCMYK, ICCBased, Indexed, Separation, DeviceN and CalRGB where supported by the current library.
+- Soft masks, image masks, alpha channels and transparency.
+- Font resources, encodings, ToUnicode CMaps, embedded fonts and glyph mapping.
+- Table lines, cell fills, borders, text and clipping.
+- Page rotation, crop box, media box and coordinate conversion.
+- Preview rendering, canvas rendering, thumbnails, editing view and export/print output.
+
+B. BLACK COLOR / BLACK PAGE DIAGNOSTICS
+Find why colors or whole regions become black. Specifically check:
+- Incorrect conversion between PDF color spaces and Android Color/Bitmap.
+- CMYK values interpreted as RGB without conversion.
+- ICC profile ignored or incorrectly applied.
+- Alpha incorrectly set to zero or treated as opaque black.
+- Blend mode or transparency group mishandling.
+- Uninitialized/default paint colors.
+- Incorrect graphics-state save/restore or color inheritance.
+- Bitmap pixel format/stride and channel-order errors.
+- Incorrect premultiplication/unpremultiplication of alpha.
+- Incorrect handling of image masks and soft masks.
+- Clipping path not restored, causing content to disappear.
+- PDF rendering exceptions swallowed and replaced with black placeholders.
+- Incorrect background fill or compositing order.
+Add targeted diagnostic logging with page index, object type, color space, alpha, bounds and failure reason. Avoid logging huge pixel arrays or sensitive document content.
+
+C. MISSING TEXT DIAGNOSTICS
+Check:
+- Whether PDFBox extracts text but the editor drops it later.
+- Whether text objects are parsed but assigned invisible/transparent paint.
+- Font encoding and ToUnicode mapping.
+- Font fallback and glyph rendering.
+- Text matrix, text line matrix, character/word spacing, horizontal scaling and rise.
+- Text rendering modes 0–7 (fill, stroke, fill+stroke, invisible, clipping variants).
+- Clipping text and clipping path interactions.
+- Font size, transform and page coordinate conversion.
+- Text bounds that become zero, negative or outside the page.
+- Incorrect ordering/z-index that places backgrounds over text.
+- Whether text is only missing in the editor preview or also missing in export/print.
+Preserve native text and its exact position where possible. If extraction is impossible, keep the original visual content and flag it as non-editable rather than deleting it.
+
+D. TABLES MUST RENDER CORRECTLY
+Tables must not disappear or become black.
+- Preserve table background fills, row/column lines, cell borders and text.
+- Parse vector lines/rectangles and cell geometry without dropping thin strokes.
+- Respect line width, dash pattern, cap/join and stroke color.
+- Preserve merged cells, nested tables and variable row heights where detected.
+- Keep text inside cells in correct positions and reading order.
+- Do not interpret table fills as page-wide black backgrounds.
+- Do not merge all table content into one uneditable bitmap unless the original PDF itself is a single raster image.
+- Add tests for tables with white/light fills, dark fills, colored headers, thin grid lines, merged cells, transparent fills and text in multiple fonts.
+
+E. PRESERVE RENDERING CONSISTENCY
+The same page should be visually consistent across:
+- PDF preview/thumbnail.
+- Main editing canvas.
+- Full-resolution rendering.
+- Exported PDF.
+- Print preview/print output.
+Where rendering engines differ, document and correct the specific mismatch. Do not apply a global color inversion, forced-white background or forced-black text workaround.
+
+PART 6 — REGRESSION TESTS AND ACCEPTANCE CRITERIA
+
+Run tests on actual source code and representative PDFs. Do not mark tasks complete just because the app compiles.
+
+Magic Studio tests:
+1. Draw a rectangle, resize each corner and edge, move it, confirm and cancel.
+2. Draw a freehand lasso and verify the mask follows the path.
+3. Draw and close a polygon lasso; undo a vertex and finish.
+4. Brush-select and brush-subtract portions of an object.
+5. Zoom and pan before and during selection; verify correct source-coordinate alignment.
+6. Verify pinch zoom and two-finger pan remain functional.
+7. Tap-select continues to work.
+8. Lift an object to a transparent layer; move, resize, rotate, duplicate and undo.
+9. Remove background without damaging foreground edges.
+10. Sample a color from the page and apply it without sampling UI overlays.
+11. Clone from a source point to a destination with predictable brush behavior.
+12. Verify LaMa/OpenCV only repairs the intended mask.
+13. Verify Gemini failure or offline state does not erase manual selection or break local editing.
+14. Verify MobileSAM readiness is based on actual compatible sessions and successful inference, not merely the presence of files.
+
+PDF regression tests:
+1. Plain text PDF with embedded and non-embedded fonts.
+2. Multi-column text PDF.
+3. PDF with decorative/outlining text and logos.
+4. Table-heavy PDF with grid lines, cell fills, merged cells and multiple fonts.
+5. PDF with images and transparency.
+6. PDF using DeviceCMYK and ICCBased colors.
+7. PDF with clipping paths, soft masks and transparency groups.
+8. Rotated pages and non-default crop boxes.
+9. Scanned PDF with no native text.
+10. Mixed PDF with native text, vectors, tables and scanned images.
+For each test, compare the original PDF rendering with the LibreDraw preview and exported result. Record page-specific differences and ensure black/missing content is corrected.
+
+PART 7 — IMPLEMENTATION RULES
+
+- Make minimal, targeted changes to the existing architecture.
+- Preserve all unrelated features, navigation, labels, settings, database structures and user workflows.
+- Do not remove current Magic Studio tools that are already working.
+- Do not add Ollama, Qwen or another general-purpose AI client. Reuse the existing Gemini integration.
+- Reuse the already imported MobileSAM models and existing ONNX model manager. Verify the installed encoder/decoder pair and real inference.
+- Reuse existing LaMa/OpenCV inpainting implementations.
+- Keep local selection, mask editing, clone brush and basic PDF editing usable without a Gemini network connection.
+- No fake AI, placeholder buttons, hard-coded masks, simulated model results or success messages without real operations.
+- Keep original source data recoverable. Destructive operations must be undoable where possible.
+- Do not silently flatten native PDF elements.
+- Avoid expensive full-page decoding during ordinary document opening.
+- Keep processing off the UI thread and show meaningful progress for long operations.
+- Handle cancellation, low memory, unsupported PDF features and model failures gracefully.
+- Maintain compatibility with the current Android min/target SDK and dependency versions. Do not upgrade dependencies unless required and justified.
+- Do not add duplicate libraries or conflicting implementations.
+- Add tests for changed behavior and fix regressions before completion.
+
+DELIVERABLES
+After implementation, report:
+1. Exact root causes of black rendering, missing text and table failures.
+2. Exact source files changed and why each was changed.
+3. New/updated Magic Studio controls and their real behavior.
+4. How rectangle/lasso/brush selection, resize handles, clone brush and color picker work.
+5. How MobileSAM and Gemini are used, including what happens when either is unavailable.
+6. PDF color spaces, text rendering and table cases fixed.
+7. Tests executed and actual results, including any tests that still fail.
+8. Any limitations that cannot be solved safely with the current PDF library or available model exports.
+
+FINAL REQUIREMENT
+Do not stop at a visual mock-up or a list of suggestions. Implement the working functionality in the existing project. Keep the current Magic Studio behavior that is already working, and prioritize correct PDF rendering and user-controlled editing over adding more decorative UI.

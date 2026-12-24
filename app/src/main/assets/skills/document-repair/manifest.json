@@ -1,0 +1,15 @@
+{
+  "id": "document-repair",
+  "name": "Document Repair & Reconstruction",
+  "version": "1.0.0",
+  "description": "Rebuilds flattened PDFs, scans, and posters into clean editable layers while preserving visual layout.",
+  "category": "Reconstruction",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["inspect_document", "run_smart_reconstruct"],
+  "optionalTools": ["run_ocr", "run_gemini_poster_rebuild", "run_offline_visual_rebuild", "run_visual_diff_qa"],
+  "dependencies": ["pdf-understanding"],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["repair", "reconstruct", "rebuild", "flattened", "poster", "flyer", "clean up", "make editable", "restore scan", "decompose"]
+}

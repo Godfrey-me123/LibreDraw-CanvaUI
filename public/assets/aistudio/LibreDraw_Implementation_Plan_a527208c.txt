@@ -1,0 +1,671 @@
+LIBREDRAW — COMPLETE IMPLEMENTATION AND HOME PAGE REDESIGN
+
+STRICT EXECUTION INSTRUCTION
+
+You are the senior Android/Kotlin/Jetpack Compose engineer working directly on the existing LibreDraw project.
+
+Your job is to COMPLETE the existing application, not rebuild it.
+
+MANDATORY: Work strictly ONE TASK AT A TIME.
+
+For every task:
+
+1. Inspect the existing source code and dependencies.
+2. Identify the exact files and methods involved.
+3. Implement the task completely.
+4. Write or update relevant tests.
+5. Run the tests and build checks.
+6. Fix failures caused by your changes.
+7. Confirm the task passes before proceeding.
+8. Report the files changed and test results.
+9. Only then start the next task.
+
+Never start several tasks simultaneously. Never skip a task because another one appears more important.
+
+Do not leave TODOs, empty classes, placeholder functions, fake implementations, disconnected buttons or simulated success states.
+
+If a task is blocked by missing models, incompatible dependencies or unavailable resources, document the exact blocker. Continue with independent tasks where possible, but never claim the blocked functionality works.
+
+---
+
+PROJECT PRESERVATION RULES
+
+- Modify the existing LibreDraw application.
+- Preserve the existing package name, architecture, navigation, database, document formats and working functionality.
+- Do not rebuild the application from scratch.
+- Do not perform unrelated refactoring.
+- Preserve existing Gemini integration. Gemini is already integrated.
+- Do not add Ollama, Qwen or another duplicate general-purpose AI.
+- Preserve ML Kit and add PaddleOCR as an additional OCR engine.
+- Preserve existing PDF parsing, rendering, exporting, table reconstruction and OpenCV fallback.
+- Reuse existing model-management infrastructure.
+- Keep expensive processing off the main thread.
+- Preserve original documents and images.
+- Make every new control functional.
+- Avoid unnecessary dependencies and version upgrades.
+
+TASK 1 — REDESIGN THE HOME PAGE
+
+Complete this task first. Do not proceed to AI implementation before finishing and testing it.
+
+Redesign the LibreDraw home page into a professional, modern native Android interface.
+
+Design requirements
+
+- Clear, organised professional layout.
+- Consistent typography, spacing, alignment and icon sizing.
+- Practical navigation and immediately accessible document actions.
+- Responsive layouts for phones and tablets.
+- Clean background and restrained primary accent colour.
+- No gradients.
+- Avoid unnecessary decorative elements.
+- Preserve existing home page functionality and navigation.
+
+Available services — IMPORTANT
+
+All listed services must use ONE CONSISTENT COLOUR SYSTEM.
+
+Do not give individual services different colours.
+
+Apply the same colour treatment to:
+
+- Service icons.
+- Icon containers.
+- Service card backgrounds or borders.
+- Active and selected states.
+- Service labels and visual emphasis where applicable.
+
+Different services may have different icons and names, but their colours and styling must be consistent.
+
+Create a shared reusable service-item component and shared theme colour token. Do not hardcode different colours for individual service entries.
+
+Home page functionality
+
+Preserve and verify:
+
+- All existing service destinations.
+- File import and opening.
+- Existing quick actions.
+- Recent documents, if implemented.
+- Existing templates or document categories.
+- Back navigation.
+- Existing editing-session behaviour.
+
+Do not invent services, document counts, recent files or AI status information.
+
+Testing gate
+
+Before proceeding:
+
+- Test every service navigation action.
+- Verify all services use the same colour system.
+- Test compact and expanded screen layouts.
+- Test file opening and import.
+- Verify the app builds.
+- Fix all failures caused by the redesign.
+
+Only proceed when Task 1 is complete or its genuine blockers are documented.
+
+---
+
+TASK 2 — COMPLETE PADDLEOCR INTEGRATION
+
+Inspect:
+
+- ai/OnnxModelManager.kt
+- ai/OnnxInferenceRunners.kt
+- ai/SpecializedAgents.kt
+- FlattenedReconstructionEngine.kt
+- Existing OCR interfaces and model import screens.
+
+The project already has PaddleOCR model slots, but verify whether actual detection and recognition inference is connected.
+
+Do not merely install ONNX files and report success.
+
+Required implementation
+
+Implement a complete detection and recognition pipeline:
+
+1. Image preprocessing.
+2. Text-region detection.
+3. Detection post-processing.
+4. Text-region cropping.
+5. Rotation correction where necessary.
+6. Recognition inference.
+7. Dictionary-based decoding.
+8. Confidence calculation.
+9. Reading-order reconstruction.
+10. Accurate mapping of OCR coordinates back to the original document.
+
+Support the required detection and recognition model files and their configuration/dictionary assets.
+
+Keep detector and recognizer files in separate directories.
+
+Validate actual ONNX input/output names, dimensions and tensor types.
+
+Do not select models by file size alone.
+
+Do not report models READY until actual smoke inference succeeds.
+
+Preserve ML Kit as the existing fast OCR engine.
+
+Allow PaddleOCR to be used as an advanced local OCR engine.
+
+Do not silently report ML Kit results as PaddleOCR results.
+
+Tests
+
+Test:
+
+- Model compatibility.
+- Missing model files.
+- Missing dictionary.
+- Text detection.
+- Recognition decoding.
+- Multiple columns.
+- Mixed font sizes.
+- Coordinate accuracy.
+- Empty detections.
+- ML Kit fallback.
+
+---
+
+TASK 3 — COMPLETE MOBILESAM MODEL INTEGRATION
+
+Inspect:
+
+- ai/OnnxModelManager.kt
+- ai/OnnxInferenceRunners.kt
+- ai/ObjectSegmentationEngine.kt
+- Existing model import UI and ViewModel methods.
+
+Preserve the existing MobileSAM architecture.
+
+The existing ZIP import functionality should be reused and improved.
+
+Required implementation
+
+- Import encoder and decoder as a compatible package.
+- Identify models using metadata, explicit manifest or verified model-role detection.
+- Never assume the largest ONNX file is the encoder.
+- Validate encoder and decoder compatibility.
+- Validate tensor names, dimensions and data types.
+- Install the package atomically.
+- Run smoke inference before marking the model READY.
+- Provide meaningful model status and error reporting.
+- Handle invalid ZIP files safely.
+- Prevent ZIP path traversal and excessive decompression.
+- Release ONNX resources correctly.
+
+Segmentation behaviour
+
+MobileSAM is prompt-based segmentation, not a general semantic object detector.
+
+Support:
+
+- Positive point prompts.
+- Negative point prompts.
+- Bounding-box prompts.
+- User-selected objects.
+- Gemini-assisted semantic target identification.
+
+Gemini may identify the target and suggest a prompt. MobileSAM must produce the actual pixel mask.
+
+Preserve OpenCV and existing fallback segmentation.
+
+Do not silently replace a failed pixel mask with a rectangular selection.
+
+Tests
+
+Test:
+
+- Valid encoder/decoder pair.
+- Mismatched model pair.
+- Missing encoder or decoder.
+- Invalid ZIP.
+- Smoke inference.
+- Non-square image alignment.
+- Zoom and pan coordinate mapping.
+- Cancellation and resource cleanup.
+- OpenCV fallback.
+
+---
+
+TASK 4 — FIX LAMA INPAINTING
+
+Inspect:
+
+- ai/OnnxInferenceRunners.kt
+- ai/OnnxModelManager.kt
+- ai/BackgroundInpaintingEngine.kt
+
+A real ONNX inference implementation already exists. Improve its model compatibility and reliability.
+
+Requirements
+
+- Read actual model input/output metadata.
+- Do not assume every LaMa export uses 512 × 512 inputs.
+- Respect model-specific tensor dimensions.
+- Preserve image aspect ratio.
+- Avoid stretching non-square images.
+- Apply correct channel order and normalization.
+- Validate mask polarity.
+- Validate output dimensions and channel order.
+- Map results back to original image coordinates.
+- Inpaint only selected masked regions.
+- Preserve foreground boundaries and unselected pixels.
+- Keep OpenCV fallback.
+- Preserve original image data.
+- Provide preview, accept, reject and undo functionality.
+- Release all ONNX resources correctly.
+
+Tests
+
+Test non-square images, small masks, large masks, mask polarity, channel order, image boundaries and fallback behaviour.
+
+Verify that unselected areas remain unchanged within expected processing tolerance.
+
+---
+
+TASK 5 — IMPLEMENT REAL PIXEL-BASED MAGIC STUDIO SELECTION
+
+Inspect:
+
+- ai/SelectionEngine.kt
+- ai/ObjectSegmentationEngine.kt
+- Magic Studio composables.
+- Gesture handlers.
+- PdfEditorViewModel.kt.
+- PdfElement.kt.
+- CanvasRenderer.kt.
+
+Preserve the existing PDF element selection functionality.
+
+Add a separate raster-selection system based on actual pixel masks.
+
+Required tools
+
+Rectangle marquee
+
+- Drag to select an area.
+- Visible selection outline.
+- Corner and edge handles.
+- Move and resize.
+- Confirm and cancel.
+
+Freehand lasso
+
+- Finger and stylus drawing.
+- Smooth selection path.
+- Close selection.
+- Undo and cancel.
+
+Polygon lasso
+
+- Add vertices.
+- Undo last vertex.
+- Close and finish selection.
+
+Brush selection
+
+- Adjustable size.
+- Adjustable hardness.
+- Add selection.
+- Subtract selection.
+- Erase selection.
+- Refine edges where supported.
+
+AI-assisted selection
+
+- Positive and negative points.
+- Bounding-box prompts.
+- MobileSAM pixel masks.
+- Optional Gemini target identification.
+
+Selection operations
+
+- Add.
+- Subtract.
+- Intersect.
+- Invert.
+- Clear.
+- Select all where appropriate.
+- Feather.
+- Expand and contract where supported.
+
+Coordinate requirements
+
+Store masks in original document/image coordinates, never screen coordinates.
+
+Correctly account for:
+
+- Zoom.
+- Pan.
+- Rotation.
+- Cropping.
+- Page scaling.
+- Viewport changes.
+
+Maintain pinch-to-zoom and pan functionality.
+
+Prevent gesture conflicts between selection, page navigation, layer movement and text editing.
+
+Lift selected objects
+
+Support:
+
+- Extract selected pixels onto transparent layers.
+- Preserve alpha and edge quality.
+- Move.
+- Resize.
+- Rotate.
+- Duplicate.
+- Copy.
+- Paste.
+- Reorder.
+- Delete.
+- Undo and redo.
+
+Never flatten the whole page as a shortcut.
+
+Tests
+
+Test all selection modes, mask operations, zoom alignment, irregular object extraction, transparent layers and undo/redo.
+
+---
+
+TASK 6 — IMPLEMENT CLONE BRUSH
+
+Inspect:
+
+- ai/CloneBrushEngine.kt
+- ai/SelectionEngine.kt
+- Magic Studio drawing tools.
+
+Implement the actual clone brush. Do not leave an empty class or placeholder.
+
+Required functionality
+
+- Select a source point or area.
+- Display the source marker.
+- Display destination brush cursor.
+- Copy pixels from source to destination.
+- Aligned and fixed-source modes where appropriate.
+- Adjustable brush size.
+- Adjustable hardness.
+- Adjustable opacity.
+- Edge softness.
+- Support transparency.
+- Respect image boundaries.
+- Keep strokes within the selected editable layer.
+- Undo and redo individual strokes.
+- Correct coordinate mapping during zoom and pan.
+- Efficient processing.
+
+Do not call Gemini, MobileSAM or LaMa for every brush movement.
+
+Do not confuse cloning with healing or inpainting. If healing is offered, implement it as a separate tool.
+
+Tests
+
+Verify source-to-destination pixel copying, opacity, hardness, boundaries, alignment, undo/redo and performance.
+
+---
+
+TASK 7 — COORDINATE THE COMPLETE AI RECONSTRUCTION PIPELINE
+
+Inspect:
+
+- ai/AiProcessingOrchestrator.kt
+- ai/GeminiPosterSceneAnalyzer.kt
+- ai/JsonSceneReconstructor.kt
+- ai/VisualUnderstandingEngine.kt
+- ai/VisualObjectExtractors.kt
+- ai/VisualReconstructionValidator.kt
+- ai/SpecializedAgents.kt
+- ai/FlattenedReconstructionEngine.kt
+- ai/TableReconstructionEngine.kt
+- Existing document and layer models.
+
+Use the existing engines. Do not create a duplicate orchestration architecture.
+
+Required reconstruction sequence
+
+1. Preserve the original document as an immutable reference.
+2. Inspect the PDF for existing native text, vectors and images.
+3. Extract native elements before OCR.
+4. Render only the required page or region.
+5. Use Gemini for semantic scene understanding.
+6. Use OCR for actual text and geometry.
+7. Use layout analysis for reading order, grouping and columns.
+8. Use table reconstruction for real editable tables.
+9. Use MobileSAM or manual masks for pixel-level object extraction.
+10. Use LaMa or OpenCV for selected background repair.
+11. Preserve original photographs, logos, signatures and stamps.
+12. Create independent editable elements.
+13. Compare the reconstructed result with the original.
+14. Present uncertain results for user review.
+15. Validate the exported document.
+
+Critical requirements
+
+- Gemini must not replace actual OCR text.
+- Do not run every AI engine on every page by default.
+- Avoid duplicate processing.
+- Support cancellation.
+- Report progress.
+- Preserve valid partial results when a stage fails.
+- Maintain original coordinate systems.
+- Preserve original photographs and important artwork.
+- Keep native PDF text and vector objects whenever possible.
+- Do not rasterize every document as a shortcut.
+- Distinguish native extracted, OCR-derived, AI-inferred and user-created elements.
+
+Table reconstruction
+
+Improve the existing table engine using the structural principles demonstrated by Microsoft Table Transformer and PaddleOCR PP-Structure.
+
+Recognise:
+
+- Rows.
+- Columns.
+- Cells.
+- Merged cells.
+- Borders.
+- Cell fills.
+- Text.
+- Alignment.
+- Reading order.
+
+Do not represent every table as unrelated text boxes and lines.
+
+Tests
+
+Test native PDFs, scanned PDFs, mixed documents, flattened posters, forms and ID-style documents.
+
+Verify that original images, logos, signatures, tables and text are correctly preserved or reconstructed.
+
+---
+
+TASK 8 — PDF PERFORMANCE, RENDERING AND EXPORT RELIABILITY
+
+Inspect:
+
+- PdfParser.kt
+- CanvasRenderer.kt
+- PdfExporter.kt
+- PdfPrintDocumentAdapter.kt
+- PdfThumbnailProvider.kt
+- PdfEditorViewModel.kt
+- Image import utilities.
+
+Performance improvements
+
+- Add document-opening progress and stage reporting.
+- Prevent duplicate open operations.
+- Clear loading state in finally blocks.
+- Avoid decoding every embedded image during initial parsing.
+- Defer full-resolution decoding where possible.
+- Avoid duplicate image copies.
+- Use region/tile decoding for large images where appropriate.
+- Maintain bounded caches.
+- Support cancellation.
+- Release native resources.
+- Keep expensive operations off the main thread.
+
+PDF rendering fidelity
+
+Investigate:
+
+- RGB.
+- Grayscale.
+- CMYK.
+- ICCBased images.
+- Transparency.
+- Premultiplied alpha.
+- Bitmap channel order.
+- Row stride.
+- Clipping.
+- Graphics state.
+- Text rendering modes.
+- Font encodings.
+- CMaps.
+- ToUnicode mappings.
+- Text matrices.
+- Image transformations.
+- Page rotation.
+- Vector strokes.
+- Thin table borders.
+- Cell fills.
+- Z-order.
+- Font substitution.
+- Page dimensions.
+
+Do not apply a global black-text or white-background workaround.
+
+Do not rasterize every PDF to hide rendering bugs.
+
+Preserve unsupported elements visually and report editing limitations.
+
+Tests
+
+Test native-text PDFs, scanned PDFs, tables, images, transparency, vector graphics, large images and multi-page documents.
+
+Compare original rendering against LibreDraw preview, export and print output.
+
+Test opening, cancelling, reopening and rapidly switching documents.
+
+---
+
+TASK 9 — COMPLETE REGRESSION TESTING AND FINAL BUILD
+
+This task is mandatory.
+
+Run the following in order:
+
+1. Kotlin compilation.
+2. Unit tests.
+3. Compose/UI tests.
+4. Instrumented tests where supported.
+5. Debug APK build.
+6. Available lint and static checks.
+7. Existing document import tests.
+8. PDF editing tests.
+9. Layer and selection tests.
+10. Save, export and print tests.
+11. Actual model inference tests where compatible model files are available.
+12. Manual device testing.
+
+Required complete workflows
+
+Workflow A: Normal PDF
+
+Open a text PDF, edit content, save, export and reopen.
+
+Workflow B: Scanned PDF
+
+Open a scanned PDF, perform OCR, edit recovered text and export.
+
+Workflow C: Flattened image
+
+Open a flattened image, identify text, tables, photographs, logos and signatures, select an object, lift it, repair its background and export.
+
+Workflow D: MobileSAM
+
+Import the model package, validate it, run point and box segmentation and remove a selected object.
+
+Workflow E: LaMa
+
+Import the model, validate it, inpaint a selected region and verify unselected areas remain intact.
+
+Workflow F: PaddleOCR
+
+Import the detection and recognition models and verify that both actually execute.
+
+Workflow G: Magic Studio
+
+Test rectangle selection, freehand lasso, polygon lasso, brush selection, object extraction and Clone Brush.
+
+Workflow H: Home page
+
+Test the redesigned home page, every service destination and consistent service colours.
+
+Workflow I: Large documents
+
+Test large images and multi-page PDFs for memory problems, rendering errors and crashes.
+
+For each test record:
+
+- Test name.
+- Exact command or procedure.
+- Expected result.
+- Actual result.
+- PASS, FAIL or BLOCKED.
+- Error details.
+- Corrective action.
+
+Never hide failures or weaken tests to obtain a successful result.
+
+---
+
+FINAL DELIVERY REPORT
+
+After completing all possible work, provide:
+
+1. Summary of completed tasks in order.
+2. Exact files created, modified and deleted.
+3. Implementation details.
+4. Tests and build commands executed.
+5. PASS / FAIL / BLOCKED results.
+6. APK output location if successfully built.
+7. Actual model files tested and inference results.
+8. Remaining blockers and their exact causes.
+9. Known limitations.
+10. Confirmation of preserved existing functionality.
+
+FINAL NON-NEGOTIABLE RULES
+
+- Do not say a feature is complete if it is still a stub.
+- Do not report model readiness based only on file existence.
+- Do not claim PaddleOCR works unless its detector and recognizer actually execute.
+- Do not claim pixel selection works unless actual pixel masks are generated and used.
+- Do not claim Clone Brush works unless source pixels are copied into destination strokes and tested.
+- Do not claim the home page is complete unless all service items use one consistent colour treatment and all existing service actions work.
+- Do not skip testing.
+- Do not jump between tasks.
+- Do not rebuild the application from scratch.
+- Do not remove working functionality.
+- Do not invent successful build or test results.
+- Make the actual source-code changes, not just a proposed plan.
+
+START INSTRUCTION
+
+BEGIN WITH TASK 1 ONLY.
+
+Inspect the existing home page. Redesign it, enforce one consistent colour system for all available services, preserve every existing service action, write tests, run the relevant build checks and fix failures.
+
+Do not start Task 2 until Task 1 has passed its testing gate.
+
+Continue through every task sequentially, testing each one before moving to the next.
+
+Your objective is a finished, stable LibreDraw application, not a collection of partially implemented features.

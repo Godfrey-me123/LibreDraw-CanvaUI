@@ -1,0 +1,15 @@
+{
+  "id": "table-and-form-reconstruction",
+  "name": "Table & Form Reconstruction",
+  "version": "1.0.0",
+  "description": "Inspects, extracts, and repairs tables, forms, grid lines, and cell text while keeping document structure intact.",
+  "category": "Tables",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["get_page_content"],
+  "optionalTools": ["edit_table_cell", "modify_table_structure", "run_smart_reconstruct", "run_ocr", "run_visual_diff_qa"],
+  "dependencies": ["pdf-understanding"],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["table", "form", "grid", "cell", "row", "column", "invoice", "receipt", "border", "spreadsheet"]
+}

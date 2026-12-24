@@ -1,0 +1,15 @@
+{
+  "id": "ocr-and-text-recovery",
+  "name": "OCR & Text Recovery",
+  "version": "1.0.0",
+  "description": "Extracts editable text blocks from scanned PDFs and flattened images using PaddleOCR or ML Kit fallback.",
+  "category": "OCR",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["run_ocr"],
+  "optionalTools": ["run_magic_text", "get_page_content", "clean_text_background"],
+  "dependencies": ["pdf-understanding"],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["ocr", "scan", "scanned", "extract text", "read text", "recognize", "flattened text", "recover text", "paddleocr", "ml kit"]
+}

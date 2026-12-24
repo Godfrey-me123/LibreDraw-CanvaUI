@@ -1,0 +1,15 @@
+{
+  "id": "signature-and-stamp-preservation",
+  "name": "Signature & Stamp Preservation",
+  "version": "1.0.0",
+  "description": "Protects handwritten signatures and official stamps from accidental erasure during cleanup or object removal.",
+  "category": "Safety",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["get_page_content"],
+  "optionalTools": ["select_by_category", "toggle_lock_selected", "run_visual_diff_qa", "run_magic_detect"],
+  "dependencies": ["pdf-understanding"],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["signature", "stamp", "seal", "preserve", "keep", "protect", "do not remove", "signed", "official"]
+}

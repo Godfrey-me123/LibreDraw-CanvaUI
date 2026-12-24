@@ -1,0 +1,6 @@
+{
+  "name": "LibreDraw PDF",
+  "description": "LibreOffice Draw-style PDF object editor with interactive selection, replacement, manipulation, and genuine PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

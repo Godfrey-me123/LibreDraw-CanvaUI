@@ -1,0 +1,621 @@
+LIBREDRAW — IMPLEMENT THE NATIVE AI SKILL REGISTRY AND SKILL LOADER
+
+PRIMARY OBJECTIVE
+
+Implement a complete, extensible AI Skill Registry and Skill Loader inside the existing LibreDraw Android application.
+
+The purpose is to allow the existing Gemini-powered AI agent to discover, understand, load and use different skills dynamically when users request document or image editing tasks.
+
+A skill must provide the agent with specialized instructions, workflows, requirements, available tool references and validation procedures.
+
+The system must support adding new skills in the future without rebuilding the entire AI architecture or continuously expanding one large Gemini system prompt.
+
+IMPORTANT: This is an extension of the existing application. It is not a new application or a replacement AI system.
+
+PHASE 1 — INSPECT THE EXISTING ARCHITECTURE
+
+Before writing code:
+
+Inspect the complete existing LibreDraw source code.
+
+Locate the existing Gemini integration and understand how prompts, requests, responses and tool calls are handled.
+
+Locate existing AI orchestration, tool registration, document state, editing history and persistence systems.
+
+Inspect existing ONNX, MobileSAM, LaMa, OCR, OpenCV, PDF and image editing implementations.
+
+Identify existing interfaces that can be reused.
+
+Identify duplicate systems, incomplete implementations and conflicting registries.
+
+Check existing dependencies before introducing new ones.
+
+Produce an internal implementation plan based on actual source files.
+
+Do not create duplicate Gemini clients, AI orchestrators, tool registries, databases or document models.
+
+Do not proceed with a broad application refactor.
+
+PHASE 2 — CREATE THE SKILL SYSTEM
+
+Implement a native Kotlin skill architecture.
+
+Each skill must be independently identifiable and loadable.
+
+Use a structure similar to:
+
+skills/
+
+pdf-understanding/ 
+
+SKILL.md
+
+manifest.json
+
+document-repair/ 
+
+SKILL.md
+
+manifest.json
+
+ocr-and-text-recovery/ 
+
+SKILL.md
+
+manifest.json
+
+text-replacement/ 
+
+SKILL.md
+
+manifest.json
+
+object-selection/ 
+
+SKILL.md
+
+manifest.json
+
+object-removal/ 
+
+SKILL.md
+
+manifest.json
+
+background-replacement/ 
+
+SKILL.md
+
+manifest.json
+
+image-editing/ 
+
+SKILL.md
+
+manifest.json
+
+signature-and-stamp-preservation/ 
+
+SKILL.md
+
+manifest.json
+
+table-and-form-reconstruction/ 
+
+SKILL.md
+
+manifest.json
+
+layer-management/ 
+
+SKILL.md
+
+manifest.json
+
+document-export/ 
+
+SKILL.md
+
+manifest.json
+
+design-assistant/ 
+
+SKILL.md
+
+manifest.json
+
+quality-inspection/ 
+
+SKILL.md
+
+manifest.json
+
+This is an initial library, not a restriction on future skills.
+
+Use Android-compatible storage and loading mechanisms.
+
+Do not assume that every skill must be permanently compiled into the application.
+
+Support:
+
+Built-in skills packaged with the app.
+
+Additional locally installed skills.
+
+Future skill imports.
+
+Skill updates and version management.
+
+Enabling and disabling individual skills.
+
+Do not require users to download individual skill files manually for the built-in library.
+
+PHASE 3 — DEFINE THE SKILL FORMAT
+
+Create a documented and validated SKILL.md format.
+
+Each skill should describe:
+
+Skill name and unique ID.
+
+Purpose and description.
+
+Version.
+
+Supported document types.
+
+Supported operations.
+
+When the skill should be activated.
+
+When it must not be activated.
+
+Required tools and dependencies.
+
+Step-by-step execution instructions.
+
+Expected inputs.
+
+Expected outputs.
+
+Validation requirements.
+
+Failure handling.
+
+Safety restrictions.
+
+The manifest should contain machine-readable metadata, including:
+
+id
+
+name
+
+version
+
+description
+
+category
+
+entryFile
+
+supportedMimeTypes
+
+requiredTools
+
+optionalTools
+
+dependencies
+
+enabled
+
+minimumAppVersion
+
+Use a clearly defined schema and validate it before registering a skill.
+
+Do not allow malformed manifests, duplicate IDs or incompatible skill versions to silently enter the registry.
+
+PHASE 4 — IMPLEMENT THE SKILL REGISTRY
+
+Create a central registry that can:
+
+Discover installed skills.
+
+Register valid skills.
+
+Load skill instructions when required.
+
+Search skills by name, category and description.
+
+Find skills based on user intent.
+
+Check whether required tools are available.
+
+Check whether dependencies are installed and operational.
+
+Enable and disable skills.
+
+Update skill versions.
+
+Unregister invalid or removed skills.
+
+Report skill loading failures.
+
+Do not load the complete skill library into every Gemini request.
+
+Use dynamic skill discovery and selective loading.
+
+When a user requests an operation, identify the relevant skill and load its instructions into the active Gemini context.
+
+Allow multiple compatible skills to work together when a task requires them.
+
+Example:
+
+User: "Remove this stamp but keep the signature."
+
+The agent should identify the relevant skills:
+
+PDF understanding.
+
+Object selection.
+
+Signature and stamp preservation.
+
+Object removal.
+
+Quality inspection.
+
+It should then check the actual available tools before planning execution.
+
+PHASE 5 — CONNECT SKILLS TO EXISTING TOOLS
+
+Skills must reference real application tools.
+
+Create or extend a controlled tool capability interface that exposes existing working functions.
+
+Potential capabilities include:
+
+PDF page inspection.
+
+PDF text extraction.
+
+OCR.
+
+Object detection.
+
+MobileSAM segmentation.
+
+LaMa inpainting.
+
+OpenCV image processing.
+
+Text editing.
+
+Background reconstruction.
+
+Layer operations.
+
+Image insertion and positioning.
+
+PDF rendering.
+
+Export and printing.
+
+Document comparison.
+
+Do not create fake tool implementations to satisfy skill requirements.
+
+Do not mark a tool as available merely because a class or model file exists.
+
+A tool should report its actual operational state, including missing model weights, incompatible model signatures, unavailable dependencies and runtime failures.
+
+Skills must be able to distinguish between:
+
+Tool installed and operational.
+
+Tool installed but not initialized.
+
+Required model missing.
+
+Model incompatible.
+
+Tool temporarily unavailable.
+
+Tool failed during execution.
+
+Never expose arbitrary shell commands, arbitrary generated Kotlin code or unrestricted file access to Gemini.
+
+All skill execution must go through registered and validated application capabilities.
+
+PHASE 6 — CONNECT THE SKILL SYSTEM TO GEMINI
+
+Integrate the skill registry with the existing Gemini agent.
+
+The agent must receive:
+
+Available skill descriptions.
+
+Relevant loaded skill instructions.
+
+Available tool capabilities.
+
+Current document context.
+
+Current page and selection context.
+
+Relevant operation history.
+
+Previous conversation context when necessary.
+
+Expected workflow:
+
+User sends an instruction.
+
+Gemini interprets the request.
+
+Skill Registry identifies relevant skills.
+
+Required skill instructions are loaded.
+
+The agent checks tool availability.
+
+Gemini creates a structured execution plan.
+
+The existing tool system executes approved operations.
+
+Results are validated.
+
+The user receives a preview and explanation.
+
+Do not allow Gemini to invent tools or claim an operation was completed when no actual execution occurred.
+
+If a required skill or tool is unavailable, explain the missing capability and do not pretend the task succeeded.
+
+Keep the existing Gemini integration as the reasoning engine.
+
+Do not introduce another competing AI provider.
+
+PHASE 7 — SKILL DEPENDENCY MANAGEMENT
+
+Implement dependency checking.
+
+For example:
+
+Object removal may require:
+
+Object selection.
+
+Segmentation.
+
+Background reconstruction.
+
+Layer insertion.
+
+Quality inspection.
+
+The registry should check all required capabilities before execution.
+
+Optional tools should not prevent a skill from loading if an alternative supported workflow exists.
+
+When a required dependency is unavailable:
+
+Report the exact missing dependency.
+
+Identify any available alternative.
+
+Avoid repeatedly attempting a known failing tool.
+
+Do not download untrusted executables or scripts automatically.
+
+Support future dependency expansion without changing the registry architecture.
+
+PHASE 8 — PERSISTENCE AND SKILL MANAGEMENT
+
+Use the existing persistence architecture where possible.
+
+Store:
+
+Installed skill metadata.
+
+Enabled/disabled state.
+
+Skill version.
+
+Last successful load.
+
+Validation status.
+
+Dependency status.
+
+Do not store entire SKILL.md files in Room if they can be efficiently loaded from app assets or controlled local storage.
+
+Add a clean Skill Management screen within the existing AI settings area.
+
+It should display:
+
+Skill name.
+
+Description.
+
+Category.
+
+Version.
+
+Enabled/disabled status.
+
+Required capabilities.
+
+Operational readiness.
+
+Any missing dependencies.
+
+Users should be able to enable or disable skills.
+
+Do not redesign unrelated screens.
+
+Do not add unnecessary decorative colors, gradients or complicated dashboards.
+
+PHASE 9 — SECURITY AND VALIDATION
+
+Treat all imported skill instructions and supporting resources as untrusted content.
+
+Implement:
+
+Manifest validation.
+
+Safe file path resolution.
+
+Directory traversal protection.
+
+Duplicate ID detection.
+
+File size limits.
+
+Version compatibility checks.
+
+Safe parsing.
+
+No unrestricted code execution.
+
+No unrestricted network access.
+
+No automatic execution of scripts from imported skills.
+
+Explicit permission checks for sensitive operations.
+
+A skill must not be able to bypass the tool registry or application security controls.
+
+Do not let a skill override the application's system-level safety and document integrity rules.
+
+PHASE 10 — TEST THE IMPLEMENTATION
+
+Create real automated tests for:
+
+Discovering built-in skills.
+
+Registering a valid skill.
+
+Rejecting an invalid manifest.
+
+Rejecting duplicate skill IDs.
+
+Loading a skill instruction file.
+
+Searching by skill category.
+
+Selecting a skill based on user intent.
+
+Loading multiple compatible skills.
+
+Detecting missing dependencies.
+
+Disabling a skill.
+
+Enabling a skill.
+
+Updating a skill version.
+
+Handling a missing SKILL.md file.
+
+Handling malformed skill instructions.
+
+Preventing path traversal.
+
+Connecting a loaded skill to an existing tool.
+
+Gemini receiving the correct selected skill instructions.
+
+Preventing Gemini from calling unregistered tools.
+
+Also test actual integration with the existing Gemini and tool execution architecture.
+
+Do not write tests that simply assert that a class exists.
+
+Do not claim successful testing without executing the tests.
+
+STRICT IMPLEMENTATION RULES
+
+Preserve existing LibreDraw functionality.
+
+Reuse the existing Gemini integration.
+
+Reuse existing working tools and editing engines.
+
+Do not rebuild the editor.
+
+Do not create a second AI orchestration system.
+
+Do not introduce unnecessary dependencies.
+
+Do not remove existing features.
+
+Do not add mandatory cloud services for local skill discovery.
+
+Do not use placeholder implementations.
+
+Do not silently ignore failed operations.
+
+Do not change unrelated UI.
+
+Keep Android phone compatibility.
+
+Ensure large skill files do not block the main UI thread.
+
+Use coroutines and appropriate background dispatchers for loading and validation.
+
+Handle application lifecycle and cancellation correctly.
+
+EXECUTION ORDER
+
+Complete the work in this order:
+
+Inspect the existing architecture.
+
+Implement the skill data model and manifest parser.
+
+Implement the Skill Registry.
+
+Implement the Skill Loader.
+
+Add initial built-in skill folders and instructions.
+
+Connect the registry to existing tool capabilities.
+
+Connect selective skill loading to Gemini.
+
+Add persistence and Skill Management UI.
+
+Run unit and integration tests.
+
+Fix discovered failures before proceeding.
+
+Do not skip ahead and leave earlier phases incomplete.
+
+After each phase, compile and test the affected code before moving to the next phase.
+
+FINAL REPORT
+
+At completion, provide:
+
+Exact files created.
+
+Exact files modified.
+
+Existing components reused.
+
+How skill discovery works.
+
+How skill loading works.
+
+How Gemini selects skills.
+
+How skills connect to real editing tools.
+
+How dependencies are validated.
+
+How users manage skills.
+
+Tests actually executed and their results.
+
+Any incomplete work or known limitations.
+
+FINAL REQUIREMENT: The finished system must be operational. LibreDraw's Gemini agent must be able to discover a skill, load its instructions, identify the required available tools and use those tools through the existing controlled execution architecture. A collection of unused SKILL.md files is not an acceptable implementation.

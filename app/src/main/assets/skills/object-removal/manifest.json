@@ -1,0 +1,15 @@
+{
+  "id": "object-removal",
+  "name": "Object Removal & Cleanup",
+  "version": "1.0.0",
+  "description": "Removes unwanted objects, stamps, logos, or marks and reconstructs the underlying background safely.",
+  "category": "Retouching",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["get_page_content", "delete_element"],
+  "optionalTools": ["select_element", "run_magic_background", "clean_text_background", "set_magic_tool_mode", "run_visual_diff_qa"],
+  "dependencies": ["object-selection"],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["remove", "erase", "delete", "clean", "wipe", "stamp", "watermark", "logo", "spot", "object", "get rid of"]
+}

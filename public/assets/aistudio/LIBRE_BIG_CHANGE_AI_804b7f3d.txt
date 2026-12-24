@@ -1,0 +1,877 @@
+LIBREDRAW — COMPLETE UNIVERSAL AI AGENT SYSTEM, MULTI-MODE CHAT, FALLBACK PROVIDERS, FILE PROCESSING AND DOCUMENT CREATION
+PRIMARY COMMAND
+Upgrade the existing LibreDraw application into a universal AI-powered document, coding, research and creative workspace.
+The existing Gemini chat is already working. Preserve it and extend its capabilities.
+The objective is to make LibreDraw work more like ChatGPT, Grok, DeepSeek and Gemini, with selectable working modes, multiple AI providers, persistent conversations, file uploads, source-code understanding, real document creation, research and direct control of existing LibreDraw tools.
+Do not rebuild the application. Do not replace the existing Gemini integration. Inspect the existing source code and extend the working architecture.
+Implement the following requirements in sequence, testing each major phase before proceeding.
+
+───
+
+PHASE 1 — INSPECT THE EXISTING APPLICATION
+Before modifying anything:
+1. Inspect the complete existing project.
+2. Identify the current Gemini integration and its request/response pipeline.
+3. Identify existing chat screens, navigation and conversation storage.
+4. Identify existing skill registries, tools, model managers and AI processing services.
+5. Identify the existing document and image editors.
+6. Identify existing file import, export, save and sharing mechanisms.
+7. Identify the current application architecture and dependency versions.
+8. Find existing components that can be reused.
+9. Identify conflicting implementations and duplicate services.
+10. Record the exact files that will need modification.
+Do not create another competing AI architecture.
+Reuse existing services wherever possible.
+Preserve unrelated working functionality, existing data and existing UI.
+
+───
+
+PHASE 2 — MULTIPLE AI PROVIDERS AND AUTOMATIC FALLBACK
+Implement one central AI Provider Router.
+The application must be able to use multiple AI providers without the user having to repeat a request when one provider fails.
+Initial integrations
+A. Gemini
+Keep the existing Gemini integration.
+• Preserve its current configuration.
+• Preserve existing working capabilities.
+• Use it as the primary AI provider.
+• Do not replace it with a new Gemini implementation unnecessarily.
+B. Groq
+Implement Groq as an active secondary AI provider.
+API base URL:
+https://api.groq.com/openai/v1
+Authentication:
+Bearer API key.
+Add support for:
+• General conversation.
+• Fast responses.
+• Coding assistance.
+• Structured tool calls where supported.
+• Model selection.
+• Streaming responses where supported.
+• Error and quota detection.
+Retrieve supported models from the provider or use a validated configurable model list. Do not hardcode outdated model identifiers.
+The previously shared Groq key is exposed and must not be reused. The user will enter a replacement key in the new settings interface.
+C. BGNinja
+Implement BGNinja as an initial background-removal service.
+Official documentation:
+https://bgninja.com/api.html
+Endpoint:
+https://bgninja.com/api/remove
+Use the documented multipart upload format with the image field named file.
+Expected result: transparent-background PNG.
+Requirements:
+• No API-key field is necessary for BGNinja if its documented no-key endpoint remains available.
+• Implement the actual API request.
+• Validate image type and size.
+• Handle failed requests.
+• Handle quota and concurrency limitations.
+• Preserve original image.
+• Return the processed transparent PNG to the image workspace.
+• Allow preview, acceptance, rejection and saving.
+• Implement required BGNinja attribution and link in the distributed application.
+• Verify the current API documentation before implementation.
+• Never assume unlimited free usage.
+Do not falsely report successful removal when the service returns an error.
+D. xAI Grok
+Add xAI Grok as a separate provider, distinct from Groq.
+Create its own API-key input field and provider configuration.
+Use official xAI documentation to determine the correct endpoint, authentication, supported models and tool-calling capabilities.
+Do not reuse a Groq key for xAI Grok.
+It may remain disabled until the user enters a valid key.
+E. Other providers — prepare configuration only
+Add dedicated API-key configuration areas for:
+1. OpenRouter.
+2. OpenAI.
+3. Anthropic Claude.
+4. Hugging Face.
+5. Any additional provider discovered to be compatible.
+For these providers, initially create the configuration fields and connection-management foundation only.
+Do not claim they are integrated or operational until their actual API connections have been implemented and tested.
+Do not make unnecessary API calls or consume credits during initial setup.
+
+───
+
+PHASE 3 — AI PROVIDER ROUTER AND FAILURE RECOVERY
+All providers must connect through one shared AI interface.
+Required provider capabilities:
+• Send messages.
+• Receive messages.
+• Stream responses where supported.
+• Handle attachments according to provider capability.
+• Support structured tool calls where supported.
+• Report errors.
+• Report usage and quota information when available.
+• Cancel requests where supported.
+Automatic fallback
+Use this sequence initially:
+1. Gemini.
+2. Groq.
+3. Other enabled and configured providers according to user-defined priority.
+The provider router must distinguish:
+• Connection timeout.
+• Network failure.
+• HTTP 429 rate limit.
+• Provider server error.
+• Authentication failure.
+• Invalid request.
+• Unsupported model.
+• Empty response.
+• Invalid structured response.
+• Tool execution failure.
+Do not endlessly retry.
+Use bounded retries and provider cooldowns.
+If a provider is unavailable, automatically attempt the next eligible provider.
+Preserve the same conversation context and task information.
+Do not duplicate document operations that may already have completed before a provider failed.
+Important distinction
+A poor or incomplete answer is not automatically a provider failure.
+Do not switch providers merely because the AI's response needs clarification.
+Provider health
+Implement:
+• Connection status.
+• Last successful request.
+• Last error.
+• Current provider.
+• Fallback provider.
+• Rate-limit status when available.
+• Provider cooldown.
+• Manual retry.
+• Manual provider selection.
+The application must recover automatically when a previously unavailable provider becomes operational again.
+
+───
+
+PHASE 4 — SETTINGS: AI AGENTS AND PROVIDERS
+Create a dedicated settings section:
+Settings → AI Agents & Providers
+Do not hide provider configuration inside unrelated settings.
+Required provider entries
+Initial providers
+• Gemini — existing configuration.
+• Groq — API key input and active integration.
+• BGNinja — no-key service integration.
+Additional configuration-only providers
+• xAI Grok.
+• OpenRouter.
+• OpenAI.
+• Anthropic Claude.
+• Hugging Face.
+Each provider must have its own configuration record.
+API configuration fields
+For providers requiring keys, include:
+• Provider name.
+• API key input.
+• Show/hide key.
+• Save key.
+• Remove key.
+• Test connection.
+• Enable/disable.
+• Model selection where supported.
+• Endpoint configuration where appropriate.
+• Connection status.
+• Last error.
+For providers with no API key, display that clearly rather than presenting an unnecessary key field.
+Security
+• Do not hardcode keys in Kotlin source files.
+• Do not include user keys in the APK.
+• Do not print keys in logs.
+• Mask stored keys.
+• Use Android Keystore-backed encrypted storage.
+• Use secure network connections.
+• Avoid exposing keys in crash reports.
+• Keep user-provided provider configuration separate.
+• Provide a way to remove saved credentials.
+For applications with shared provider accounts, use a secure backend. Never distribute a shared secret in the APK.
+Default configuration
+• Gemini: primary.
+• Groq: secondary.
+• BGNinja: image background-removal service.
+• Other providers: disabled until configured and actually integrated.
+Do not pretend a configuration-only provider is already operational.
+
+───
+
+PHASE 5 — MULTIPLE CHAT MODES
+Introduce selectable AI modes.
+The modes must be accessible directly from the chat composer, not buried in settings.
+Create the following modes:
+1. General Chat
+For:
+• General questions.
+• Explanations.
+• Conversation.
+• Technical discussions.
+• Language assistance.
+• Writing.
+• Everyday problem solving.
+Do not load document-processing skills unnecessarily.
+2. Coding Agent
+For:
+• Understanding source code.
+• Android application projects.
+• Kotlin and Java.
+• React and JavaScript.
+• TypeScript.
+• HTML and CSS.
+• Python.
+• XML.
+• Gradle.
+• Dependencies.
+• Debugging.
+• Architecture.
+• Testing.
+• Refactoring.
+• Code generation.
+• Project packaging.
+3. Document Builder
+For:
+• Word documents.
+• PDF creation.
+• Excel spreadsheets.
+• Tables.
+• PowerPoint presentations.
+• Reports.
+• Letters.
+• Forms.
+• Templates.
+• CVs.
+• Professional documents.
+• Reference-based document recreation.
+4. Research Agent
+For:
+• Internet research.
+• GitHub repositories.
+• Official documentation.
+• Android development resources.
+• Hugging Face models.
+• Technical projects.
+• Libraries.
+• Online services.
+• Visual inspiration and design references.
+5. Image and Design Agent
+For:
+• Image understanding.
+• Background removal.
+• Object extraction.
+• Image enhancement.
+• Retouching.
+• Graphic design.
+• Posters.
+• Logos.
+• Illustrations.
+• Photo editing.
+• Image reconstruction.
+6. File and ZIP Agent
+For:
+• ZIP extraction.
+• ZIP creation.
+• Project inspection.
+• Archive management.
+• File conversion.
+• File organization.
+• Document packaging.
+• Source project analysis.
+• Multiple-file processing.
+Mode architecture
+These modes must not create independent chatbots.
+They must share:
+• Conversation infrastructure.
+• Memory.
+• Application capability registry.
+• File references.
+• Tool registry.
+• Provider router.
+• Document context.
+• User permissions.
+Each mode should use its own task instructions and relevant skills.
+Switching modes must not erase conversation history.
+Allow the user to switch modes during an existing conversation.
+The system must retain relevant context when switching.
+Allow a mode to recommend switching when another mode is more suitable, but do not switch unexpectedly during a potentially destructive operation.
+
+───
+
+PHASE 6 — FULL-SCREEN CHAT EXPERIENCE
+The current chat should have two presentation options:
+1. Compact chat inside the existing application.
+2. Expanded full-screen chat interface.
+When the user selects a mode or taps the expand control, allow the chat to open a dedicated full-screen interface.
+Design the expanded chat to provide a modern interaction experience comparable to ChatGPT, Grok, DeepSeek and Gemini.
+Interface requirements
+• Large readable conversation area.
+• Clear user and AI message separation.
+• Mode selector.
+• Provider indicator.
+• New chat.
+• Conversation history.
+• File attachments.
+• Image previews.
+• Document previews.
+• Message composer fixed at the bottom.
+• Send button.
+• Stop generation.
+• Copy response.
+• Regenerate response where supported.
+• Retry failed request.
+• Tool execution indicators.
+• Processing progress.
+• Expand/collapse navigation.
+• Clear conversation.
+• Multilingual support.
+Responsive design
+Optimize for Android phones first.
+Also support tablets and larger screens.
+Do not overcrowd the phone interface.
+Maintain professional spacing and consistent colors.
+Avoid gradients and unnecessary decoration.
+The editor must remain accessible.
+Where appropriate, allow a document editing workspace and the expanded chat to coexist in a suitable split or switching layout.
+
+───
+
+PHASE 7 — ZIP FILES AND UNIVERSAL FILE UNDERSTANDING
+The AI must understand and process uploaded files, including ZIP archives.
+Use real file-processing libraries and format-specific adapters.
+ZIP support
+Implement:
+• Open ZIP.
+• List contents.
+• Extract selected files.
+• Extract complete archives.
+• Create ZIP archives.
+• Add files.
+• Remove files from generated archives.
+• Repackage modified projects.
+• Inspect nested archives where safe.
+• Support password-protected archives where supported.
+Use Android's existing ZIP capabilities for ordinary archives where sufficient.
+Evaluate Zip4j for advanced archive operations:
+https://github.com/srikanth-lingala/zip4j
+Do not add unnecessary duplicate libraries.
+Archive security
+• Prevent ZIP path traversal.
+• Validate archive paths.
+• Prevent overwriting unrelated user files.
+• Limit extracted file size.
+• Limit total expanded size.
+• Handle nested archive depth.
+• Detect malformed archives.
+• Reject unsafe executable content from automatic execution.
+• Never run scripts merely because they are contained in an uploaded ZIP.
+General file support
+The AI should be able to inspect:
+• PDF.
+• DOCX.
+• XLSX.
+• PPTX.
+• CSV.
+• TXT.
+• MD.
+• HTML.
+• XML.
+• JSON.
+• YAML.
+• Kotlin.
+• Java.
+• JavaScript.
+• TypeScript.
+• Python.
+• CSS.
+• SVG.
+• PNG.
+• JPG.
+• WebP.
+• ZIP.
+• Other formats supported by registered adapters.
+For unsupported formats, inspect file metadata and signature safely and explain the limitation.
+Do not claim that all file types can be edited.
+
+───
+
+PHASE 8 — CODING AGENT: UNDERSTAND APPLICATION LOGIC
+The Coding Agent must understand entire source projects rather than simply reading isolated files.
+When a user uploads an Android application ZIP:
+1. Safely extract it.
+2. Inventory all files.
+3. Identify the project type.
+4. Identify application entry points.
+5. Inspect Gradle configuration.
+6. Inspect AndroidManifest.xml.
+7. Inspect Kotlin and Java source.
+8. Inspect resources and layouts.
+9. Inspect dependencies.
+10. Build a class and module relationship map.
+11. Identify relevant execution paths.
+12. Trace functions and state changes.
+13. Identify conflicting implementations.
+14. Identify possible causes of reported bugs.
+15. Inspect existing tests.
+16. Explain the findings.
+Code understanding
+Integrate a suitable Tree-sitter parser.
+Evaluate:
+https://github.com/AndroidIDEOfficial/android-tree-sitter
+Use language grammars as needed.
+Support syntax-aware analysis for available languages.
+The agent must distinguish:
+• UI code.
+• Business logic.
+• Database operations.
+• Network requests.
+• Background services.
+• Permissions.
+• State management.
+• Navigation.
+• Dependencies.
+• Build configuration.
+• Tests.
+Code editing
+Allow the agent to:
+• Edit source files.
+• Add new source files.
+• Update configurations.
+• Repair identified bugs.
+• Refactor when explicitly requested.
+• Preserve existing features.
+• Explain changes.
+• Compare original and modified files.
+• Generate patches or updated project archives.
+Do not blindly rewrite entire files.
+Prefer targeted modifications.
+Building and testing
+Use a compatible execution environment.
+If the Android device cannot safely build a particular project, use a supported remote or external build environment only when configured and authorized.
+Do not falsely claim that a project compiled because source files were modified.
+Report actual build and test results.
+ZIP output
+After modifying a project:
+• Preserve the original archive.
+• Create a separate updated project.
+• Package the correct directory structure.
+• Exclude unnecessary temporary files and build caches.
+• Verify that the generated ZIP can be opened.
+• Provide the resulting ZIP through the application's file interface.
+
+───
+
+PHASE 9 — UNIVERSAL DOCUMENT CREATION AND EDITING
+The Document Builder must generate actual files, not just describe what a document should contain.
+Support:
+• DOCX.
+• PDF.
+• XLSX.
+• CSV.
+• PPTX.
+• TXT.
+• Markdown.
+• HTML.
+• XML.
+• JSON.
+• SVG.
+• Other formats supported by registered generators.
+Investigate compatible document engines, including:
+• Apache PDFBox: https://github.com/apache/pdfbox
+• Apache POI: https://github.com/apache/poi
+• docx4j: https://www.docx4java.org/
+• Existing LibreDraw document and PDF engines.
+Do not blindly integrate every library. Audit compatibility, dependencies, licensing, file size and Android limitations first.
+Document creation
+The agent must be able to create:
+• Reports.
+• Letters.
+• CVs.
+• Forms.
+• Tables.
+• Spreadsheets.
+• Presentations.
+• Professional proposals.
+• Business documents.
+• Templates.
+• Structured documents.
+• Printable designs.
+Editable output
+Preserve actual document structures wherever possible.
+DOCX should contain editable paragraphs, headings, tables and images.
+XLSX should contain actual worksheets, cells, formulas and supported formatting.
+PPTX should contain editable slide elements.
+PDF should contain appropriate text, vector and image elements according to the creation workflow.
+Do not create a flat image and claim it is an editable Office document.
+
+───
+
+PHASE 10 — REFERENCE-BASED DOCUMENT RECREATION
+The user must be able to upload an example and ask the agent to reproduce it.
+Example:
+"Use this document as an example and create another one with these new details."
+The agent must:
+1. Inspect the reference file.
+2. Identify its page size.
+3. Identify orientation.
+4. Analyze layout.
+5. Analyze margins.
+6. Analyze typography.
+7. Analyze fonts and font sizes where detectable.
+8. Analyze spacing.
+9. Analyze tables.
+10. Analyze colors.
+11. Identify images and logos.
+12. Identify page headers and footers.
+13. Identify alignment and hierarchy.
+14. Determine which elements can be recreated as editable objects.
+15. Generate the new document.
+16. Render the result.
+17. Compare the result against the reference.
+18. Correct visible mismatches.
+19. Present the finished document.
+Do not simply use the reference as a full-page background image and claim that a fully editable document has been created.
+Preserve the design as closely as technically possible.
+If exact fonts or assets are unavailable, explain the substitutions.
+
+───
+
+PHASE 11 — RESEARCH AGENT
+Create a research mode with actual online research capabilities.
+Support:
+• Web search.
+• GitHub search.
+• Official documentation.
+• Repository inspection.
+• Model repository research.
+• Hugging Face research.
+• Android compatibility research.
+• Library comparisons.
+• Pinterest visual inspiration where access is supported.
+GitHub capabilities
+The agent must be able to:
+• Find repositories.
+• Read README files.
+• Inspect source structure.
+• Identify dependencies.
+• Identify licenses.
+• Check maintenance activity.
+• Determine Android compatibility.
+• Identify source code versus model weights.
+• Explain integration requirements.
+• Compare projects.
+Do not invent repository contents.
+Do not claim to have inspected a project without actually accessing its contents.
+Research output
+Provide:
+• Resource name.
+• Link.
+• Description.
+• Capabilities.
+• Compatibility.
+• License.
+• Dependencies.
+• Integration requirements.
+• Recommendation.
+Respect website restrictions and copyright.
+
+───
+
+PHASE 12 — BACKGROUND REMOVAL
+Integrate BGNinja into the image-processing tool registry.
+Add it as an available background-removal provider.
+The image agent should be able to:
+1. Receive an image.
+2. Inspect the image.
+3. Determine the removal request.
+4. Use BGNinja where suitable.
+5. Receive the transparent PNG.
+6. Display the result.
+7. Preserve the original.
+8. Allow further editing.
+9. Save the result.
+Keep the architecture extensible for additional providers such as:
+• Cutout Labs.
+• Knockout.
+• Local segmentation models.
+Do not activate unconfigured providers.
+Do not send sensitive images to external providers without user consent.
+Do not assume cloud background removal is always free or available.
+
+───
+
+PHASE 13 — SKILLS AND TOOL REGISTRY
+Create a unified registry for the AI modes.
+Investigate the following projects as sources of reusable skill instructions and architecture:
+Office Skills: https://github.com/arih04x/office-skills
+GenOffice: https://github.com/genspark-ai/genoffice
+Skywork Skills: https://github.com/SkyworkAI/Skywork-Skills
+Dayour Office Skills: https://github.com/dayour/agent_office_skills
+Do not assume these projects can run unchanged inside Android.
+Inspect their actual contents, dependencies, licenses and supported environments.
+Skill categories
+Create reusable skills for:
+1. PDF creation and editing.
+2. PDF extraction and conversion.
+3. Word document creation.
+4. Excel and spreadsheet processing.
+5. PowerPoint generation.
+6. Tables and data processing.
+7. Image editing.
+8. Background removal.
+9. Object segmentation.
+10. Graphic design.
+11. Reference-based recreation.
+12. Typography and page layout.
+13. ZIP and archive processing.
+14. Source-code analysis.
+15. Coding and debugging.
+16. Online research.
+17. GitHub repository analysis.
+18. Application diagnostics.
+19. Export validation.
+20. Document quality assurance.
+Use existing skills where compatible.
+Do not create duplicate skills that perform the same operation.
+Fast skill loading
+The AI must not load all skills before answering an ordinary question.
+Implement:
+• Lightweight intent detection.
+• Cached skill metadata.
+• On-demand skill loading.
+• Relevant skill selection.
+• Skill caching.
+• Lazy model initialization.
+• Shared tool registry.
+• Parallel independent preparation where safe.
+Example:
+"What is a PDF?"
+Answer immediately without loading editing skills.
+"Create a professional DOCX with a table."
+Load document creation and formatting capabilities only.
+"Inspect this Android ZIP and repair a crash."
+Load coding, archive and Android project analysis capabilities only.
+Stream the AI response as soon as useful output is available.
+Do not make users wait for unrelated skills or models.
+
+───
+
+PHASE 14 — CONVERSATION MEMORY AND CONTEXT
+Preserve existing memory functionality and improve continuity.
+Store:
+• Conversation history.
+• Selected chat mode.
+• Provider used.
+• Relevant file references.
+• Active document context.
+• Task history.
+• Operation results.
+• Relevant user preferences.
+• Generated file references.
+Allow users to:
+• Create new conversations.
+• Reopen conversations.
+• Continue previous work.
+• Delete conversations.
+• Switch modes without losing context.
+Keep file contents outside ordinary chat history where possible, using secure references and structured metadata.
+Prevent document context from leaking between unrelated conversations.
+Distinguish remembered facts from assumptions.
+
+───
+
+PHASE 15 — APPLICATION CONTROL AND EXISTING EDITOR TOOLS
+The agent must control actual LibreDraw functionality through a shared tool registry.
+It must understand:
+• Current workspace.
+• Open document.
+• Active page.
+• Selected object.
+• Available editing tools.
+• Current operation.
+• Undo/redo state.
+• Export settings.
+• Available models.
+• Available skills.
+Allow natural-language commands such as:
+• "Open this PDF."
+• "Remove the background."
+• "Select the person."
+• "Extract the text."
+• "Make this logo smaller."
+• "Change the page size to A4."
+• "Create a Word document."
+• "Package this project into a ZIP."
+• "Explain this Kotlin code."
+• "Search GitHub for a compatible library."
+• "Export the finished file."
+Use actual registered application functions.
+Do not generate fake tool results.
+Do not claim success before the operation has completed and been verified.
+
+───
+
+PHASE 16 — SECURITY AND USER APPROVAL
+The AI must not have unrestricted filesystem or operating-system access.
+Implement controlled tools with explicit permissions.
+Before destructive or external operations, require appropriate confirmation.
+Require approval for:
+• Replacing original files.
+• Deleting files.
+• Installing software components.
+• Updating application resources.
+• Sending sensitive documents to cloud services.
+• Running potentially risky build scripts.
+• Changing critical settings.
+Use isolated workspaces for uploaded source projects.
+Never execute arbitrary downloaded GitHub code automatically.
+Inspect package contents and validate dependencies.
+Keep audit records for important operations.
+
+───
+
+PHASE 17 — QUALITY ASSURANCE
+Run real tests.
+AI provider tests
+• Gemini connection.
+• Groq connection.
+• Provider switching.
+• Fallback after timeout.
+• Fallback after rate limiting.
+• Invalid key.
+• Disabled provider.
+• Empty response.
+• Provider recovery.
+• Streaming response.
+• Request cancellation.
+Background removal tests
+• BGNinja connectivity.
+• Image upload.
+• Transparent PNG response.
+• Invalid image.
+• Quota error.
+• Network failure.
+• Original image preservation.
+• Correct attribution.
+ZIP tests
+• Open ZIP.
+• Extract files.
+• Create ZIP.
+• Reopen generated ZIP.
+• Nested ZIP.
+• Invalid ZIP.
+• Password-protected ZIP where supported.
+• Path traversal protection.
+• Large archive handling.
+Coding agent tests
+• Inspect a sample Android project.
+• Identify entry points.
+• Trace a class relationship.
+• Identify a real source-code problem.
+• Make a targeted modification.
+• Verify changed files.
+• Package a modified project.
+• Validate the generated ZIP.
+Document tests
+• Generate DOCX.
+• Generate PDF.
+• Generate XLSX.
+• Generate PPTX.
+• Verify output files.
+• Check editable structures.
+• Open generated files with compatible readers.
+• Test reference recreation.
+Chat tests
+• Switch modes.
+• Expand chat.
+• Restore conversation.
+• Attach files.
+• Continue a task.
+• Preserve context.
+• Display tool progress.
+• Handle errors.
+Do not claim tests passed unless actually executed.
+
+───
+
+PHASE 18 — IMPLEMENTATION ORDER
+Execute these phases sequentially.
+1. Audit existing architecture and Gemini.
+2. Build shared provider interface and router.
+3. Add Groq integration.
+4. Add BGNinja background-removal integration.
+5. Add AI provider settings.
+6. Add configuration-only provider fields for xAI Grok, OpenRouter, OpenAI, Claude and Hugging Face.
+7. Add provider health and automatic fallback.
+8. Implement chat mode selection.
+9. Implement expanded full-screen chat.
+10. Implement ZIP and universal file handling.
+11. Implement Coding Agent.
+12. Implement Document Builder.
+13. Implement Research Agent.
+14. Implement Image and Design Agent.
+15. Implement skill registry and lazy loading.
+16. Improve conversation memory.
+17. Connect existing LibreDraw tools.
+18. Run integration and regression tests.
+Complete and validate each phase before proceeding.
+If a phase depends on a missing external key, explain that requirement and continue implementing the parts that can be completed without that key.
+
+───
+
+STRICT PRESERVATION RULES
+1. Preserve the working Gemini integration.
+2. Preserve existing working chat features.
+3. Do not rebuild LibreDraw.
+4. Do not replace existing working editors.
+5. Do not remove existing tools.
+6. Do not create competing AI routers.
+7. Do not create disconnected chatbots for each mode.
+8. Do not hardcode API keys.
+9. Do not confuse Groq with xAI Grok.
+10. Do not claim unconfigured providers are operational.
+11. Do not silently upload sensitive files.
+12. Do not execute arbitrary source code.
+13. Do not overwrite original ZIP archives.
+14. Do not claim generated documents are editable if they are only flattened images.
+15. Do not load all skills for every message.
+16. Do not block the main Android UI thread.
+17. Do not introduce unnecessary libraries.
+18. Do not redesign unrelated screens.
+19. Do not replace working models with untested alternatives.
+20. Do not leave essential functionality as placeholder methods.
+21. Do not report fake tests.
+22. Preserve existing database compatibility and user data.
+FINAL ACCEPTANCE REQUIREMENTS
+The work is complete only when:
+• Gemini remains functional.
+• Groq is integrated and can be configured.
+• BGNinja performs actual background removal.
+• xAI Grok and other future providers have separate API-key configuration areas.
+• Automatic provider fallback works.
+• Chat modes are selectable.
+• Expanded chat works professionally on Android.
+• The Coding Agent can inspect and modify ZIP-based projects.
+• The File Agent can extract and generate ZIP files.
+• The Document Builder creates actual files.
+• The Research Agent can perform actual online research.
+• The Image Agent can use registered image tools.
+• Skills load selectively.
+• Conversation context survives mode switching.
+• The application uses real registered tools.
+• Generated files can be saved and exported.
+• Original user files remain protected.
+• Actual tests have been executed.
+FINAL REPORT
+Provide:
+1. Exact files created.
+2. Exact files modified.
+3. Existing components reused.
+4. Provider integrations completed.
+5. Provider configuration fields created.
+6. How automatic fallback works.
+7. How chat modes work.
+8. How expanded chat works.
+9. How ZIP processing works.
+10. How source-code understanding works.
+11. Which document formats can actually be generated.
+12. How BGNinja is integrated.
+13. How skills are discovered and loaded.
+14. Security measures implemented.
+15. Tests actually executed and results.
+16. Remaining limitations and exact requirements.
+FINAL COMMAND: Upgrade the existing LibreDraw application into a universal, multimode AI workspace. The AI must be able to converse, research, understand source projects, process ZIP archives, create real documents, edit images, control existing tools and recover from provider failures. Implement actual functionality, preserve existing working features, and never claim a capability is complete until it has been tested.

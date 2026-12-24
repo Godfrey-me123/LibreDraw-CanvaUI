@@ -1,0 +1,15 @@
+{
+  "id": "design-assistant",
+  "name": "Design Assistant",
+  "version": "1.0.0",
+  "description": "Improves visual polish, typography hierarchy, alignment, spacing, and background color harmony.",
+  "category": "Design",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["get_page_content"],
+  "optionalTools": ["insert_text", "format_text", "align_selected", "set_page_bg_color", "move_resize_element", "change_opacity"],
+  "dependencies": ["pdf-understanding"],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["design", "polish", "professional", "clean layout", "align", "color scheme", "typography", "spacing", "look better", "poster", "flyer", "modern"]
+}

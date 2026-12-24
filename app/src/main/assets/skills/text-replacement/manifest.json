@@ -1,0 +1,15 @@
+{
+  "id": "text-replacement",
+  "name": "Text Replacement & Editing",
+  "version": "1.0.0",
+  "description": "Replaces, inserts, deletes, moves, and formats editable text elements while handling flattened PDFs via OCR.",
+  "category": "Text",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["get_page_content", "replace_text"],
+  "optionalTools": ["insert_text", "format_text", "move_resize_element", "clean_text_background", "run_ocr", "search_document"],
+  "dependencies": ["pdf-understanding"],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["change text", "replace", "rename", "edit text", "typo", "font", "size", "color", "colour", "red", "blue", "bold", "align", "add text", "insert text", "write", "heading", "title"]
+}

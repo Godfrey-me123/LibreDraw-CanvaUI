@@ -1,0 +1,15 @@
+{
+  "id": "pdf-understanding",
+  "name": "PDF Understanding",
+  "version": "1.0.0",
+  "description": "Inspects document structure, page dimensions, native editable text vs scanned raster layers, and active selection.",
+  "category": "Analysis",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["inspect_document", "get_page_content"],
+  "optionalTools": ["extract_text", "compare_with_original", "search_document", "run_ocr", "check_tool_status"],
+  "dependencies": [],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["inspect", "analyze", "understand", "what is on", "structure", "page", "summary", "elements", "count", "dimensions", "layout"]
+}

@@ -1,0 +1,478 @@
+LIBREDRAW — COMBINED ANDROID IMPLEMENTATION PROMPT
+Flattened PDF/Image Reconstruction, Fast Opening, MobileSAM and LaMa Model Installation
+
+PROJECT TARGET
+Android phones only. Gemini is already integrated into the existing LibreDraw project. Reuse the existing Gemini integration for visual understanding, semantic object identification and scene analysis. Do not add Ollama, Qwen, or another general-purpose vision-language model as a duplicate unless the existing Gemini integration demonstrably cannot perform a required task.
+
+Gemini may use the configured existing Firebase AI/Gemini service and therefore may require network access. Keep local segmentation and image editing functional independently where possible. MobileSAM and LaMa remain local ONNX models on Android. Do not require a PC or Ollama server at runtime.
+
+IMPORTANT SOURCE-CODE FINDINGS TO PRESERVE AND ADDRESS
+The existing source contains:
+- app/src/main/java/com/example/ai/OnnxModelManager.kt
+- app/src/main/java/com/example/ai/OnnxInferenceRunners.kt
+- app/src/main/java/com/example/ai/ObjectSegmentationEngine.kt
+- app/src/main/java/com/example/pdf/BackgroundInpaintingEngine.kt
+- app/src/main/java/com/example/viewmodel/PdfEditorViewModel.kt
+
+Current implementation observations:
+- Gemini-related existing components include GeminiPosterSceneAnalyzer.kt and JsonSceneReconstructor.kt. Inspect the actual project for the configured Gemini client, model, prompts, request handling, authentication and error handling. Reuse the real existing integration rather than adding a second Gemini client.
+
+1. OnnxModelManager.initialize(application) is called from PdfEditorViewModel initialization.
+2. Model slots currently expect:
+   - mobilesam_encoder.onnx
+   - mobilesam_decoder.onnx
+   - lama_inpaint.onnx
+3. isModelReady() currently checks ONNX Runtime availability and whether the expected file exists and is larger than 1 KB. This is only a basic file-presence check, not proof of model compatibility or successful inference.
+4. ObjectSegmentationEngine checks that both MobileSAM encoder and decoder are ready, then attempts MobileSAM point/box inference automatically. If it fails, it falls back to OpenCV/Kotlin segmentation.
+5. BackgroundInpaintingEngine checks for LaMa and attempts it before falling back to OpenCV.
+6. PdfEditorViewModel contains importOnnxModel(), downloadOnnxModel(), deleteOnnxModel(), and model status state.
+7. Existing importModelFromUri() imports a single ONNX file. It does not currently provide a complete ZIP extraction and pair-install workflow for a MobileSAM archive.
+8. The existing code must be checked to ensure there is an accessible screen and actual Android file-picker actions wired to the ViewModel import methods.
+
+Do not remove this existing automatic detection. Complete and harden it.
+
+GENERAL IMPLEMENTATION RULES
+- Inspect the current source before editing.
+- Modify the existing architecture rather than rebuilding the app.
+- Preserve all unrelated features, UI, logic and workflows.
+- Reuse existing ONNX Runtime and inference infrastructure.
+- Do not add duplicate engines or duplicate model registries.
+- Do not simulate AI inference or report success before real validation.
+- Keep original files recoverable.
+- Run expensive AI operations only when requested by the user, not during ordinary document opening.
+- Provide exact modified files and actual test results.
+
+PART A — FAST IMAGE AND PDF OPENING
+
+1. Audit the complete opening pipeline
+Trace:
+- Home → Open Image.
+- Home → Images to PDF.
+- Home → Open PDF.
+- Recent files → Open.
+- Saved projects → Open.
+- Editor → Insert image.
+- Editor → Replace image.
+
+Measure and log in debug builds:
+- URI access.
+- Source copying.
+- Metadata inspection.
+- Bitmap decoding.
+- PDF parsing.
+- Initial thumbnail rendering.
+- First canvas render.
+- Time until the editor becomes interactive.
+
+Do not log private document contents.
+
+2. Eliminate duplicate image copying
+Review UniversalImageImporter.inspectAndPreserveSource() and PdfEditorViewModel request/confirm image import flows.
+
+For single-image import:
+- Preserve the original source once.
+- Reuse the resulting metadata.
+- Do not copy the same image again on confirmation.
+- Avoid duplicate metadata inspection.
+- Handle copy and decode failures properly.
+
+For multiple-image import:
+- Process each selected URI once.
+- Do not copy the first selected image twice.
+- Reuse collected metadata.
+- Use sequential or controlled-concurrency processing to protect RAM.
+
+3. Make image opening responsive
+Implement staged opening:
+Stage 1: accept URI and obtain essential metadata.
+Stage 2: generate a suitable preview and build the document model.
+Stage 3: show the editor as soon as a usable preview is ready and make the canvas interactive.
+Stage 4: load high-resolution regions as needed.
+
+Add appropriate opening state to the existing UI state:
+- isOpeningDocument
+- openingStage
+- openingProgress
+- openingError
+
+Show unobtrusive progress feedback. Use try/finally to clear loading state on success, failure or cancellation. Prevent duplicate opening jobs.
+
+4. Improve image decoding
+Preserve:
+- Original bytes.
+- EXIF orientation.
+- Transparency.
+- Aspect ratio.
+- Original dimensions.
+- Supported color information.
+
+Use preview decoding and high-resolution region loading. Use BitmapRegionDecoder where suitable and supported. Do not decode very large images fully into RAM just to show a small preview. Use tiled/region rendering where needed. Never overwrite the original with a reduced preview. Avoid retaining unnecessary bitmap copies.
+
+5. Improve PDF loading
+Review PdfParser.kt. The current graphics engine can decode embedded PDF image resources during parsing. Introduce staged, memory-aware loading:
+- Preserve original PDF.
+- Preserve native text, vectors, images, annotations and page metadata.
+- Avoid rasterizing every page at initial opening.
+- Avoid decoding all full-resolution embedded images unnecessarily.
+- Prioritize the initially visible page.
+- Defer expensive image decoding and non-visible page preparation.
+- Cache page previews.
+- Release temporary PDF resources.
+- Preserve native PDF stream reuse and export behavior.
+Do not silently omit native content. Make incremental changes compatible with existing PdfPageModel and PdfDocumentModel.
+
+PART B — FLATTENED PDF AND IMAGE RECONSTRUCTION
+
+6. Use one reconstruction pipeline
+Support:
+- Flattened PDF pages.
+- Scanned documents.
+- Photographs of documents.
+- Flattened posters and flyers.
+- Certificates.
+- Forms.
+- ID layouts.
+- Receipts.
+- Tables and reports.
+
+Use the same reconstruction engine whether the raster source came from a PDF image XObject or standalone image. Do not create two independent reconstruction implementations.
+
+7. Visual document analysis
+Improve the existing VisualUnderstandingEngine and scene-analysis integration using the already integrated Gemini AI.
+
+Gemini must be the primary semantic visual-understanding component instead of Ollama or a newly introduced Qwen model.
+
+Inspect and reuse the existing Gemini integration, including its configured model, Firebase AI setup, request lifecycle, image input handling, prompts and error handling. Do not create a second Gemini integration or duplicate credentials/configuration.
+
+Use Gemini to interpret the page and identify objects, content types, visual relationships, layout and likely object boundaries. Gemini's semantic descriptions and proposed regions must be treated as suggestions that are checked against image coordinates and refined through segmentation. Do not treat Gemini's textual description as a pixel-accurate mask.
+
+Do not send images to Gemini automatically during ordinary opening. Invoke it when the user requests AI understanding, Magic Studio, smart selection or reconstruction. Clearly handle offline/network failures and preserve local editing functions.
+
+Improve the existing VisualUnderstandingEngine and scene-analysis integration.
+
+Identify:
+- Background.
+- Text regions and lines.
+- Paragraphs and headings.
+- Tables and cells.
+- Borders and shapes.
+- Photographs and people.
+- Logos and icons.
+- Signatures, stamps and seals.
+- Decorative elements and background panels.
+
+Produce structured observations containing:
+- Original pixel coordinates.
+- Normalized coordinates.
+- PDF coordinates.
+- Object category.
+- Confidence.
+- Layer order.
+- Source reference.
+- Extraction status.
+
+Visual interpretation must not replace authoritative OCR. Use the existing OCR engine for recognized text and precise text geometry. Use visual analysis to improve classification, layout and relationships.
+
+8. Text reconstruction
+Improve FlattenedReconstructionEngine. For each text line retain:
+- Exact recognized text.
+- Tight bounding box.
+- Font size and family estimates.
+- Bold/italic estimates.
+- Text color.
+- Alignment and rotation.
+- OCR confidence.
+
+Keep individual lines independently editable while grouping related lines into paragraphs. Handle solid, gradient, photographic, colored-panel and textured backgrounds. Recover color from pixels when possible. Flag uncertain OCR for manual review. Never invent missing text.
+
+9. Table reconstruction
+Improve TableReconstructionEngine to create actual editable tables, not one large rectangular image.
+
+Detect:
+- Rows and columns.
+- Cell boundaries.
+- Merged cells.
+- Row heights and column widths.
+- Cell fills and borders.
+- Text positions and alignment.
+- Header rows.
+
+Retain original table crop as a recoverable reference. If cell recognition is uncertain, preserve the original crop rather than inventing contents.
+
+10. Signatures, stamps and logos
+Improve VisualObjectExtractors and ObjectSegmentationEngine.
+
+- Preserve original pixels.
+- Extract accurate masks with transparency.
+- Maintain proportions and fine details.
+- Support thin strokes and overlapping text.
+- Avoid rectangular masks when precise masks are available.
+- Allow manual mask refinement.
+- Allow independent move, resize and rotate operations.
+- Never generate or invent a signature, stamp, seal or logo.
+
+11. MobileSAM segmentation
+Connect MobileSAM encoder and decoder to the existing ObjectSegmentationEngine and ONNX inference infrastructure.
+
+Support:
+- Point selection.
+- Box selection.
+- Mask refinement.
+- Add/subtract selection.
+- Transparent extraction.
+- High-resolution mask mapping.
+
+Do not assume MobileSAM automatically identifies every object. It is prompt-based segmentation. Provide a detector/prompt-generation interface, but do not invent detector results.
+
+PART C — MODEL INSTALLATION AND AUTOMATIC DETECTION
+
+12. Add an accessible AI Model Manager
+Add a screen reachable through the existing Settings or AI Tools area.
+
+Show separate cards for:
+- MobileSAM — object segmentation.
+- LaMa — background inpainting.
+
+Each card displays:
+- Installation status.
+- Model version.
+- Validation status.
+- Storage usage.
+- Import button.
+- Remove/reinstall controls.
+- Test button.
+- Clear error messages.
+
+Wire all controls to actual ViewModel actions. Do not add decorative buttons without working actions.
+
+13. MobileSAM ZIP and individual-file import
+Use Android Storage Access Framework.
+
+The MobileSAM Import button must allow:
+- Selecting the downloaded ZIP archive containing the encoder and decoder.
+- Selecting the encoder and decoder ONNX files individually if needed.
+
+For ZIP import:
+1. Open selected URI.
+2. Validate ZIP structure and size.
+3. Protect against path traversal and unsafe extraction.
+4. Inspect ONNX files and identify encoder and decoder using model metadata, graph signatures and tensor input/output information, not filename assumptions alone.
+5. Verify that both required model components are present.
+6. Validate compatibility between encoder output and decoder input.
+7. Extract into a temporary private directory.
+8. Verify file integrity and sizes.
+9. Install both files atomically as one model package.
+10. Update the manifest only after successful validation.
+11. Initialize sessions and run a genuine inference smoke test.
+12. Mark MobileSAM ready only when both files and the pair have passed validation.
+
+If the archive has unexpected names, map files based on inspected model signatures. Do not silently assign arbitrary ONNX files to encoder/decoder slots.
+
+For individual-file import, maintain a pending pair state. Do not mark MobileSAM installed after importing only one file.
+
+14. Automatic MobileSAM detection at startup
+Keep automatic detection. On app startup:
+- Initialize ONNX Runtime.
+- Inspect the model manifest and expected files.
+- Verify both MobileSAM components.
+- Verify file sizes and SHA-256 checksums where available.
+- Inspect ONNX graph input/output names, types and shapes.
+- Verify encoder/decoder compatibility.
+- Create sessions and run a safe validation test.
+- Update observable model status.
+- Release temporary test sessions as appropriate.
+
+Do not run expensive full-image segmentation at startup.
+
+Use explicit states:
+- NOT_INSTALLED
+- IMPORTING
+- FILES_PRESENT
+- VALIDATING
+- READY
+- INCOMPATIBLE
+- CORRUPT
+- INFERENCE_FAILED
+
+Do not equate file existence with READY.
+
+When both models are genuinely ready, ObjectSegmentationEngine should automatically select MobileSAM for supported segmentation actions. If a model becomes unavailable or inference fails, report the reason and use the existing real fallback engine.
+
+Ensure model status refreshes after import, app restart, deletion and replacement.
+
+15. LaMa import
+Provide a separate LaMa ONNX import action.
+
+Inspect the actual model's:
+- Input/output names.
+- Tensor shapes.
+- Data types.
+- Image and mask input requirements.
+- Normalization and preprocessing.
+- Output range and dimensions.
+
+Do not assume every LaMa ONNX export uses the same tensor signature.
+
+Validate the model and run a genuine test before marking it ready. Store it in app-private model storage and update the manifest only after successful validation.
+
+PART D — LAMA BACKGROUND INPAINTING
+
+16. LaMa purpose and connection
+LaMa is for filling an area after an object has been removed. It does not detect objects, segment objects, recognize text or create layers.
+
+Connect the installed LaMa model to the existing BackgroundInpaintingEngine.
+
+Support:
+- Original image input.
+- Binary removal-mask input.
+- Correct preprocessing for the exact model export.
+- Inference.
+- Output reconstruction.
+- Coordinate mapping.
+- Edge blending.
+- Memory-aware processing.
+- Before/after preview.
+
+Use the exact object mask, not an unnecessarily large rectangular mask. Avoid damaging nearby content. Keep the original background recoverable.
+
+If LaMa is unavailable or fails, retain the existing OpenCV inpainting fallback and clearly identify which backend was used.
+
+PART E — END-TO-END EDITOR WORKFLOW
+
+17. Flattened object removal workflow
+1. User opens a flattened PDF page or standalone image.
+2. User invokes object selection.
+3. MobileSAM creates a mask from the user's point or box prompt.
+4. User refines the mask if necessary.
+5. LibreDraw extracts the original object pixels.
+6. LaMa repairs only the removed object's background region.
+7. LibreDraw places the extracted original object on its own editable layer.
+8. Original source remains recoverable.
+
+Do not run Gemini visual analysis, segmentation or inpainting during ordinary document opening. Gemini is already integrated and must be reused for semantic visual understanding when explicitly invoked by the user.
+
+18. Independent layers
+Integrate results into the existing PdfElement object model.
+
+Support independent editing of:
+- Text.
+- Images.
+- Logos.
+- Signatures.
+- Stamps.
+- Tables.
+- Shapes.
+- Decorative objects.
+- Background.
+
+Maintain stacking order, source coordinates and recovery references. Distinguish original content, OCR-derived content and AI-reconstructed content. Do not duplicate objects already represented by native PDF elements.
+
+PART F — EXPORT AND QUALITY
+
+19. Export fidelity
+Review PdfExporter and UniversalExporter.
+
+Preserve native PDF content wherever possible. Do not rasterize entire pages unnecessarily.
+
+Preserve:
+- Original page dimensions.
+- Image resolution.
+- Transparency.
+- Color spaces.
+- Embedded fonts where supported.
+- Vector paths.
+- Native PDF text.
+- Original assets.
+- Layer order.
+
+For flattened final output, use suitable resolution and retain original source as a separate recoverable project state. Reopen exported documents during testing.
+
+20. Reconstruction validation
+Improve VisualReconstructionValidator.
+
+Compare original and reconstructed results for:
+- Object position and size.
+- Text recognition.
+- Color similarity.
+- Layer overlap.
+- Missing and duplicate objects.
+- Background damage.
+- Mask quality.
+
+Flag uncertain results for review. Allow restoration of the original page.
+
+PART G — TESTING AND ACCEPTANCE
+
+21. Add and execute tests
+Test:
+1. Single image opening.
+2. Multiple image opening without duplicate source copies.
+3. Large image opening.
+4. Transparent PNG.
+5. EXIF-rotated image.
+6. Flattened PDF with one full-page image.
+7. Flattened PDF with multiple embedded images.
+8. Mixed native and flattened PDF pages.
+9. Text extraction.
+10. Table reconstruction.
+11. Signature and stamp preservation.
+12. MobileSAM ZIP import.
+13. MobileSAM individual-file import.
+14. MobileSAM encoder/decoder compatibility validation.
+15. Real MobileSAM point segmentation.
+16. Real MobileSAM box segmentation.
+17. LaMa model import and validation.
+18. Real LaMa background repair using an actual mask.
+19. OpenCV fallback when models are unavailable.
+20. Independent layer editing.
+21. Original recovery.
+22. Export and reopen.
+23. App restart and automatic model detection.
+24. Invalid ZIP, corrupt model, missing file and incompatible model.
+25. Insufficient storage and low-memory conditions.
+26. Import cancellation and interrupted installation.
+27. Model deletion and reinstall.
+28. Inference cancellation and failure handling.
+
+Measure real-device time to first preview, editor interactivity and high-resolution completion. Do not claim performance improvements without measurements.
+
+Also test:
+29. Rectangle marquee selection and resize handles.
+30. Elliptical marquee selection.
+31. Freehand lasso selection.
+32. Polygon lasso with undo-last-point and close.
+33. Brush add/subtract selection.
+34. Selection coordinate accuracy while zooming and panning.
+35. Gemini-assisted object identification within a user-drawn region.
+36. MobileSAM mask refinement from a user-drawn region.
+37. Selection extraction to an independent transparent layer.
+38. Undo/redo and original restoration after selection operations.
+
+IMPLEMENTATION RESTRICTIONS
+- Preserve existing unrelated functionality.
+- Reuse existing architecture and engines.
+- No duplicate AI engines or model registries.
+- No fake AI results.
+- No placeholder implementations.
+- No false model-ready status.
+- No model inference on the UI thread.
+- No Ollama or PC dependency for Android runtime. Reuse the existing Gemini integration for semantic understanding, with clear network/offline handling.
+- Do not bundle large model weights inside the APK.
+- Do not reduce original image quality permanently.
+- Do not run full reconstruction during basic opening.
+- Do not silently omit PDF content.
+
+FINAL REPORT REQUIRED
+Report:
+1. Exact files modified.
+2. Root causes of opening delays.
+3. Opening-pipeline changes.
+4. Flattened reconstruction changes.
+5. Gemini visual-understanding reuse and integration changes.
+6. Model import and automatic-detection changes.
+6. Exact model file requirements and storage locations.
+7. New dependencies.
+8. Tests actually executed and results.
+9. Known limitations and unsupported devices.
+
+Implement this as a targeted upgrade to the existing LibreDraw project, not a new application.

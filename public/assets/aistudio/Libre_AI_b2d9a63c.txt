@@ -1,0 +1,759 @@
+LIBREDRAW — TRANSFORM THE EXISTING CHAT INTO A COMPLETE MULTIMODAL, SELF-AWARE AI AGENT AND UNIVERSAL APP CONTROL CENTRE
+PRIMARY OBJECTIVE
+Upgrade the existing working LibreDraw AI Chat into a complete, intelligent, conversational, multimodal AI agent capable of understanding and controlling the entire LibreDraw application.
+The chat must work more like a modern ChatGPT assistant, but with deeper access to LibreDraw's actual document editor, image editor, tools, skills, models, settings, workflows and application state.
+It must be able to:
+• Understand and discuss any subject, not only PDFs.
+• Understand uploaded images, photographs, people, objects, scenes and documents.
+• Edit images and documents using the application's available tools.
+• Explain what it can and cannot do.
+• Diagnose missing tools, models, dependencies and broken functionality.
+• Search the internet, GitHub and Pinterest when necessary.
+• Discover, install and update compatible skills and tools.
+• Remember conversations and ongoing work.
+• Open uploaded files in the correct editing workspace automatically.
+• Explain and operate the entire application.
+• Perform authorized administrative maintenance and repairs.
+• Coordinate multiple tools and skills to complete complex tasks.
+The current chat is already working. Preserve it and upgrade its intelligence, usability and capabilities. Do not replace it with another chatbot or rebuild the application.
+
+───
+
+PHASE 1 — MAKE THE CHAT A GENERAL-PURPOSE CONVERSATIONAL AI
+Currently, the AI appears too focused on PDF-related instructions.
+Remove this unnecessary restriction.
+The agent must understand general questions and instructions just as a general AI assistant would.
+It must support:
+1. General conversation.
+2. Technical explanations.
+3. Coding and programming discussions.
+4. Image understanding.
+5. Document understanding.
+6. PDF editing.
+7. Graphic design.
+8. Photography and image editing.
+9. Application troubleshooting.
+10. System architecture explanations.
+11. Research and information retrieval.
+12. Step-by-step instructions.
+13. Summaries and comparisons.
+14. Creative and professional writing.
+15. Multilingual communication.
+The user should be able to ask:
+• "Explain what this tool does."
+• "Why is my PDF opening with black text?"
+• "What is happening in this picture?"
+• "Describe this photograph."
+• "How can I remove this background?"
+• "Can you design a professional poster?"
+• "Explain how this application works."
+• "Find a better way to perform this task."
+• "Why can't you complete this operation?"
+• "What tools do we need to install?"
+The AI must understand the intent and respond appropriately.
+Do not force every question into a document-editing workflow.
+Conversational response quality
+Make responses more natural, friendly, detailed and useful.
+The AI must know when to:
+• Give a direct answer.
+• Explain a concept.
+• Summarize.
+• Give reasons and explanations.
+• Provide numbered instructions.
+• Present comparisons.
+• List requirements.
+• Ask a necessary clarification.
+• Explain a technical failure.
+• Recommend an appropriate solution.
+Do not make every answer unnecessarily long.
+When the user requests details, provide comprehensive explanations.
+When the user requests a summary, keep it concise.
+Do not repeatedly answer with generic statements such as "I can help with that."
+Respond to the actual question.
+
+───
+
+PHASE 2 — MULTIMODAL UNDERSTANDING: IMAGES, PEOPLE, OBJECTS AND DOCUMENTS
+The AI must not be a PDF-only assistant.
+Integrate multimodal understanding using the existing Gemini integration and actual image/document processing capabilities.
+Image understanding
+The AI must be able to understand:
+• Photographs.
+• Scanned documents.
+• Screenshots.
+• Posters.
+• Logos.
+• Drawings.
+• Illustrations.
+• ID layouts.
+• Forms.
+• Tables.
+• Diagrams.
+• Charts.
+• Signatures.
+• Stamps.
+• Backgrounds.
+• Complex visual compositions.
+People and human subjects
+The AI must understand visual information involving people, including:
+• Number of visible people.
+• General appearance and clothing.
+• Position and orientation.
+• Pose and visible body parts.
+• Foreground/background relationships.
+• Image composition.
+• Person segmentation where supported.
+• Hair, clothing and background separation where technically possible.
+• Photograph enhancement and editing requirements.
+It must be able to distinguish a person from surrounding objects and backgrounds for editing purposes.
+Do not introduce unsupported identity recognition or make claims about a person's identity, personality or sensitive characteristics based on appearance.
+Visual reasoning
+When a user uploads an image and asks a question, the agent must inspect the actual image.
+When a user asks for an edit, it must determine whether the task requires:
+• OCR.
+• Gemini visual understanding.
+• Object detection.
+• MobileSAM segmentation.
+• Background reconstruction.
+• LaMa inpainting.
+• OpenCV processing.
+• Layer operations.
+• Image transformation.
+• Manual selection.
+Use the best available combination.
+Do not claim that Gemini has generated a precise pixel mask when it has only returned approximate coordinates.
+Do not confuse semantic understanding with actual image manipulation.
+
+───
+
+PHASE 3 — ORIGINAL DOCUMENT AND IMAGE MUST OPEN UNMODIFIED
+THIS IS A CRITICAL REQUIREMENT.
+Currently, some documents appear to undergo processing or transformation when opened.
+Correct this behavior.
+Original-first document architecture
+When a user uploads or opens a PDF, image or other supported file:
+1. Read the original file.
+2. Identify its file type.
+3. Inspect its metadata and dimensions.
+4. Load it using the appropriate document or image engine.
+5. Display the original content in the editor.
+6. Preserve the original visual appearance.
+7. Do not automatically run OCR reconstruction, AI enhancement, segmentation, inpainting, recoloring or other modifications.
+8. Wait for the user to request an operation.
+The initial canvas must represent the original document or image, not an automatically reconstructed version.
+Non-destructive editing
+Maintain three clearly separated states:
+• Original source.
+• Current working document.
+• Generated previews and intermediate processing results.
+Never overwrite the original merely because a document was opened or analyzed.
+Every editing operation must be undoable wherever technically possible.
+Users must be able to return to the original state.
+PDF opening bug investigation
+Investigate why some PDFs display incorrectly.
+Specifically test:
+• Black or missing text.
+• Incorrect text colors.
+• Missing table borders.
+• Incorrect fills and backgrounds.
+• Transparent elements.
+• Embedded images.
+• Fonts and font substitution.
+• Page rotation.
+• Different page dimensions.
+• CMYK and RGB color handling.
+• Alpha transparency.
+• Clipping paths.
+• PDF graphics state.
+• Unsupported PDF features.
+• Large or complex PDFs.
+Inspect the actual rendering pipeline and find the root cause.
+Do not solve the issue by globally forcing black text, white backgrounds or a single color mode.
+Do not rasterize every PDF page as a universal workaround.
+Preserve editable PDF text and vector elements whenever possible.
+Add regression tests using different PDF types, including flattened and non-flattened documents.
+
+───
+
+PHASE 4 — AUTOMATIC FILE ROUTING TO THE CORRECT WORKSPACE
+When a user uploads a document or image through chat, the AI must not merely receive an attachment and discuss it.
+It must be able to open that file in the appropriate LibreDraw workspace.
+Implement automatic file routing.
+File-routing examples
+
+Uploaded file
+Expected destination
+
+PDF document
+PDF editor
+
+Photograph
+Image editor
+
+PNG/JPG image
+Image editor
+
+Scanned document
+Image/document workspace
+
+SVG
+Vector/design workspace if supported
+
+DOCX
+Document workspace if supported
+
+XLSX
+Spreadsheet/document viewer if supported
+
+PPTX
+Presentation viewer if supported
+
+
+Use the existing application capabilities. Do not invent unsupported workspaces.
+Chat and editor coordination
+When the user uploads a file:
+1. Detect the file type.
+2. Determine the correct workspace.
+3. Open the original file there.
+4. Associate the opened file with the active chat session.
+5. Give the AI access to the actual document context.
+6. Allow the user to continue chatting about that same file.
+Example:
+User uploads a photograph.
+AI:
+"I've opened your photograph in the image editor. I can inspect it, remove the background, improve the lighting, extract an object or make other changes. The original image is preserved."
+If a file cannot be opened:
+• Explain why.
+• Identify the unsupported or missing capability.
+• Explain what is needed.
+• Do not claim it has opened successfully.
+Support multiple uploaded files without confusing their identities or document contexts.
+
+───
+
+PHASE 5 — INTEGRATE THE EXISTING EXTRACT BANNER INTO CHAT
+There is currently an Extract banner appearing at the bottom of the application.
+Investigate its actual purpose, implementation and associated actions.
+Move its functionality into the AI Chat interface.
+Requirements:
+1. Identify every action available through the existing Extract banner.
+2. Preserve all its existing functionality.
+3. Integrate its controls into the chat interface.
+4. Allow the AI to understand and invoke the same extraction capabilities.
+5. Make the extracted content available as conversation context.
+6. Display extracted results in the chat where appropriate.
+7. Allow users to request follow-up actions using extracted information.
+8. Remove the redundant standalone banner only after the integrated replacement is fully operational.
+Do not simply hide the banner and lose its functionality.
+The chat should become the central place for document extraction, OCR and related actions.
+
+───
+
+PHASE 6 — PERSISTENT CONVERSATION MEMORY
+The agent must remember previous conversations and ongoing tasks.
+Implement persistent memory using the existing application architecture.
+Required memory categories
+1. Conversation history
+Remember previous messages and allow users to reopen conversations.
+2. Document memory
+Remember:
+• Document IDs.
+• File references.
+• Page count.
+• Document dimensions.
+• Important extracted information.
+• Detected objects.
+• Relevant document structure.
+• Current editing state.
+3. Operation memory
+Remember:
+• Previous editing instructions.
+• Tools used.
+• Operations completed.
+• Operations that failed.
+• Preview and approval status.
+• Undo and redo history where available.
+4. User preferences
+Remember useful preferences such as:
+• Preferred language.
+• Response detail.
+• Common editing workflows.
+• Preferred export formats.
+• Repeated design preferences.
+5. Task continuity
+If the user closes the application and returns later, the AI should be able to continue an unfinished task when its document and working state are still available.
+Memory requirements
+• Use local persistent storage where appropriate.
+• Use existing database architecture.
+• Keep conversation history separate from document operation history.
+• Support deleting conversations and their associated memory.
+• Avoid storing unnecessarily large image or document contents in the database.
+• Store references to files and relevant structured information.
+• Prevent one document's context from leaking into another conversation.
+• Provide a way to inspect and manage stored conversations and memory.
+The AI must distinguish between something it actually remembers and something it is inferring.
+
+───
+
+PHASE 7 — ONLINE RESEARCH AND RESOURCE DISCOVERY
+The agent must be able to search the internet when the user requests information or when research is required to complete a task.
+It must support relevant searches across:
+• General websites.
+• GitHub.
+• Official project documentation.
+• Model repositories.
+• Hugging Face.
+• Android development resources.
+• Stack Overflow and technical discussions.
+• Pinterest for visual inspiration and design references.
+GitHub research
+The agent must be able to:
+• Search repositories.
+• Inspect project descriptions and READMEs.
+• Review source-code structure.
+• Identify Android-compatible projects.
+• Inspect licenses.
+• Check maintenance activity.
+• Identify dependencies.
+• Identify whether a project contains source code, trained weights or both.
+• Compare alternative implementations.
+• Identify integration requirements.
+Example:
+User: "Find a better object-removal tool for LibreDraw."
+The agent should research relevant GitHub projects, compare their capabilities, determine whether they can work on Android and explain how they could be integrated.
+Pinterest research
+Allow the agent to search for:
+• Design references.
+• Poster layouts.
+• Typography.
+• Image compositions.
+• Graphic design ideas.
+• Document templates.
+• Visual editing inspiration.
+When the user asks to reproduce a design, use available visual references to guide the work.
+Do not confuse Pinterest images with editable source files.
+Respect website access restrictions, authentication requirements, rate limits and copyright.
+Research responses
+When researching, the AI should provide:
+• Source name.
+• Repository or website link.
+• What the resource does.
+• Whether it is relevant.
+• Android compatibility.
+• Requirements.
+• License considerations where available.
+• Integration recommendations.
+Do not invent search results or claim to have inspected a repository without actually accessing it.
+
+───
+
+PHASE 8 — AUTOMATIC TOOL, MODEL AND SKILL INSTALLATION AND UPDATES
+The agent must be able to identify missing capabilities and help install or update them.
+This should be an integrated dependency-management system.
+Capability discovery
+When a requested operation cannot be completed:
+1. Identify the missing capability.
+2. Determine whether it is a missing skill, model, library, runtime or unsupported feature.
+3. Search trusted sources for a suitable solution.
+4. Check Android compatibility.
+5. Check architecture and model compatibility.
+6. Check licensing and dependencies.
+7. Determine installation size and storage requirements.
+8. Determine whether the app needs an APK update or whether the resource can be installed independently.
+9. Present a clear installation or update recommendation.
+Installation capabilities
+Where supported, allow the agent to:
+• Download compatible model files.
+• Install compatible skill packages.
+• Update existing skills.
+• Update model packages.
+• Verify checksums and signatures where provided.
+• Validate model architecture.
+• Verify tensor input and output compatibility.
+• Test installed resources.
+• Roll back unsuccessful updates.
+Use the existing model manager and skill registry.
+Do not create competing model download or installation managers.
+Important installation rules
+The AI must never download and execute arbitrary GitHub code.
+Distinguish between:
+• Skill instructions.
+• Kotlin source code.
+• Android libraries.
+• ONNX model weights.
+• Python models.
+• Native binaries.
+• Configuration files.
+• Model dictionaries and vocabulary resources.
+Do not assume that a GitHub ZIP contains everything required.
+Use official release assets or trusted model repositories where possible.
+Do not install an incompatible model merely because its filename looks correct.
+Do not overwrite a working model with an untested replacement.
+Require explicit user approval before installing, updating, removing or replacing components that affect application functionality.
+For APK-level dependencies, explain when a new app build or update is necessary.
+Do not promise that every installation can happen without an APK update.
+Model validation
+A model should only be marked operational after actual validation.
+Check:
+• File integrity.
+• Model format.
+• Input tensor names.
+• Output tensor names.
+• Tensor shapes.
+• Data types.
+• Runtime compatibility.
+• Preprocessing requirements.
+• Postprocessing requirements.
+• Actual inference.
+If a model fails, preserve the previous working version.
+
+───
+
+PHASE 9 — FULL APPLICATION UNDERSTANDING
+The AI must understand LibreDraw as a complete application, not just its editor.
+Create an application capability and architecture awareness layer.
+The AI should understand:
+• Available screens.
+• Navigation.
+• Editor tools.
+• Image tools.
+• PDF tools.
+• AI tools.
+• Models.
+• Skills.
+• Settings.
+• File management.
+• Export options.
+• Printing.
+• User permissions.
+• Current application state.
+• Existing limitations.
+It must be able to answer questions such as:
+• "What can this application do?"
+• "How does the image editor work?"
+• "Which tools are currently installed?"
+• "Why is MobileSAM failing?"
+• "How does PDF reconstruction work?"
+• "Which AI models are available?"
+• "What is missing from the app?"
+• "How do I export this document?"
+• "Explain the application's architecture."
+Create a live capability inventory based on actual registered screens, features, tools and services.
+Do not hardcode a description of features that do not exist.
+When features are incomplete, identify them as incomplete.
+The AI should be able to explain the system in simple or advanced technical language depending on the user's request.
+
+───
+
+PHASE 10 — AUTHORIZED ADMINISTRATIVE AI AGENT
+The AI should have broad administrative awareness and controlled authority over the application.
+It should be capable of diagnosing and fixing application problems automatically when it has the appropriate permission.
+Examples:
+• Detect broken tool registrations.
+• Identify unavailable models.
+• Diagnose failed dependencies.
+• Identify conflicting configurations.
+• Repair recoverable application settings.
+• Clear safe temporary cache files.
+• Reinitialize failed services.
+• Update compatible skill metadata.
+• Validate application resources.
+• Run supported diagnostic tests.
+• Repair recoverable document-rendering configuration issues.
+Permission levels
+Implement a clear permission system.
+LEVEL 1 — READ AND EXPLAIN
+The AI can inspect application state, available tools, settings and diagnostics.
+LEVEL 2 — SAFE OPERATIONS
+The AI can perform reversible, non-destructive operations such as refreshing a service, retrying a failed operation or clearing explicitly designated temporary cache.
+LEVEL 3 — REPAIR WITH APPROVAL
+The AI can propose and execute authorized repairs after user confirmation.
+LEVEL 4 — ADVANCED ADMINISTRATION
+The AI can install, update, replace or disable application resources, change configurations and perform broader maintenance only with the required authorization.
+Important boundaries
+The AI must not silently:
+• Delete user documents.
+• Replace original files.
+• Remove working models.
+• Change critical settings.
+• Modify security permissions.
+• Execute arbitrary code.
+• Modify application source code at runtime.
+• Install unverified packages.
+• Perform irreversible operations.
+Maintain an audit log of administrative operations.
+Record:
+• Requested operation.
+• Reason.
+• Permission level.
+• Resources affected.
+• Approval status.
+• Execution result.
+• Rollback availability.
+Do not give Gemini unrestricted operating-system or filesystem access.
+Implement administrative actions through explicitly registered application APIs.
+
+───
+
+PHASE 11 — FAILURE EXPLANATION AND MISSING-CAPABILITY GUIDANCE
+This is a major requirement.
+When the AI cannot complete a request, it must not simply say:
+• "I cannot do that."
+• "Tool unavailable."
+• "Something went wrong."
+• "Try again later."
+It must explain what is missing and what needs to happen.
+Required failure-response structure
+When a task fails or cannot begin, the AI should explain:
+1. What the user requested.
+2. What it understood.
+3. What it attempted.
+4. What succeeded.
+5. What failed.
+6. Why it failed, if known.
+7. Which tool, model, skill or dependency is missing.
+8. What must be installed, updated, enabled or repaired.
+9. Whether an alternative workflow is available.
+10. What the user needs to do next.
+Example
+User:
+"Remove the background from this photograph."
+If MobileSAM is unavailable and there is no operational alternative:
+The AI should respond:
+"I understand that you want the background removed while preserving the person in the photograph.
+I checked the available image-processing capabilities, but the required segmentation engine is not currently operational.
+What is missing:
+• MobileSAM segmentation is unavailable.
+• The current installation has not passed its inference validation.
+What is needed:
+1. Restore or install a compatible MobileSAM encoder and decoder.
+2. Verify that both models have compatible tensor interfaces.
+3. Run an actual inference test.
+4. Enable the segmentation tool after validation.
+Alternative: I can check whether another installed segmentation method can complete the task.
+The original photograph has not been modified."
+The AI must adapt this explanation to the actual failure.
+Never fabricate a missing dependency.
+If the tool failed because of an application bug rather than a missing model, explain that instead.
+Automatic remediation
+When permitted, the AI should be able to offer or execute a repair workflow.
+After repair, verify that the capability works before reporting success.
+
+───
+
+PHASE 12 — MAKE CHAT THE CENTRAL CONTROL INTERFACE
+The chat must be capable of controlling the existing application.
+Users should be able to request actions without searching through many menus.
+Examples:
+• "Open the image editor."
+• "Open my last document."
+• "Select the person in this photograph."
+• "Remove the background."
+• "Extract all text."
+• "Make the logo smaller."
+• "Change the page to A4."
+• "Export this as PDF."
+• "Show available tools."
+• "Run a diagnostic test."
+• "Explain why this PDF is broken."
+• "Install the missing OCR model."
+The AI must call actual registered app actions.
+It should understand current page, document, selected object, active workspace and operation history.
+It must not lose context when the user follows up with:
+• "Make it smaller."
+• "Move it to the left."
+• "Undo that."
+• "Use the other method."
+• "Do the same on page two."
+The AI should resolve these references using actual document state and object IDs.
+If a command is ambiguous and could produce a destructive result, ask for clarification.
+Tool execution interface
+The chat must show useful execution information:
+• What operation is being performed.
+• Which tool is being used.
+• Whether the tool is available.
+• Whether processing is running.
+• Whether processing succeeded or failed.
+• Whether user approval is required.
+Do not expose unnecessary internal technical logs in ordinary conversation.
+Provide technical details when the user requests them.
+
+───
+
+PHASE 13 — CHAT INTERFACE REDESIGN
+Improve the current working chat without breaking its existing functionality.
+Make it more professional, friendly and easy to use.
+Required features
+• Clear conversation layout.
+• Readable messages.
+• Support for Markdown.
+• Headings and lists.
+• Code formatting.
+• Tables where appropriate.
+• File attachment previews.
+• Image previews.
+• Document references.
+• Tool activity indicators.
+• Processing progress.
+• Error explanations.
+• Retry actions.
+• Copy response.
+• Regenerate response where supported.
+• Conversation history.
+• New chat.
+• Clear conversation.
+• Stop generation.
+• Follow-up questions.
+• Multilingual interaction.
+Keep the document editor accessible while the chat is open.
+Use a responsive layout suitable for Android phones and larger screens.
+Do not overcrowd the screen.
+Do not use unnecessary gradients or inconsistent colors.
+The existing Extract banner must be integrated into the chat as specified earlier.
+Multilingual support
+The agent must understand and respond in the language the user uses.
+Support English, Kiswahili and other languages supported by the existing Gemini integration.
+It must understand mixed-language instructions.
+For example:
+"Ondoa background lakini usiharibu mtu kwenye picha."
+The AI should understand that the background must be removed while preserving the person.
+Do not force users to change language settings before communicating.
+
+───
+
+PHASE 14 — QUALITY ASSURANCE AND REAL TESTING
+Test the complete system, not only individual UI components.
+Chat tests
+• General questions.
+• Technical explanations.
+• Multilingual requests.
+• Follow-up questions.
+• Long conversations.
+• Conversation restoration.
+• Memory separation.
+• Error explanations.
+• Tool invocation.
+Image tests
+• Upload a photograph.
+• Describe the photograph.
+• Identify visible objects.
+• Understand people and scene composition.
+• Open the image editor automatically.
+• Select an object.
+• Remove a background.
+• Preserve the original image.
+• Undo and restore.
+Document tests
+• Upload a PDF.
+• Open the original PDF without reconstruction.
+• Verify correct page rendering.
+• Extract text.
+• Edit supported text.
+• Inspect flattened pages.
+• Diagnose rendering failures.
+• Preserve the original.
+• Export the result.
+Online research tests
+• Search GitHub repositories.
+• Inspect repository documentation.
+• Check compatibility.
+• Search Pinterest references where access is supported.
+• Report source links.
+• Handle unavailable websites honestly.
+Installation tests
+• Detect a missing model.
+• Find a compatible model.
+• Verify compatibility.
+• Request approval.
+• Download through the supported mechanism.
+• Validate integrity.
+• Run inference.
+• Preserve the previous version if installation fails.
+Administrative tests
+• Detect an unavailable tool.
+• Run a permitted diagnostic.
+• Request approval for a repair.
+• Execute a supported repair.
+• Record the operation.
+• Verify the result.
+Do not create fake tests or claim that an operation works simply because its UI is present.
+Run the real build and tests.
+
+───
+
+PHASE 15 — IMPLEMENTATION ORDER
+Work in the following order.
+1. Inspect the existing working chat and Gemini integration.
+2. Inspect the existing PDF and image opening pipelines.
+3. Fix the original-first document loading and rendering problems.
+4. Implement general-purpose multimodal context.
+5. Implement automatic file routing.
+6. Integrate the Extract banner.
+7. Implement persistent conversation and document memory.
+8. Implement application capability awareness.
+9. Connect existing skills and tools to the agent.
+10. Add online research and repository discovery.
+11. Add safe model, tool and skill installation/update workflows.
+12. Implement permission-controlled administrative actions.
+13. Improve the chat interface and response quality.
+14. Run all integration and regression tests.
+Complete and validate each phase before moving on.
+Do not leave important features as empty interfaces or placeholder methods.
+If an external capability requires an unavailable service, permission or dependency, implement the supported foundation and document the exact remaining requirement.
+
+───
+
+STRICT RULES — DO NOT VIOLATE
+1. Preserve the existing working chat.
+2. Reuse the existing Gemini integration.
+3. Reuse the existing skill registry and tool architecture.
+4. Do not create a second AI agent that competes with the existing one.
+5. Do not limit AI understanding to PDFs.
+6. Do not automatically process or modify uploaded originals.
+7. Do not replace the original document with a reconstructed preview.
+8. Do not remove the Extract feature before integrating its functionality.
+9. Do not invent tools, skills, models or successful operations.
+10. Do not download and execute arbitrary GitHub code.
+11. Do not silently install or replace application components.
+12. Do not grant unrestricted administrative access.
+13. Do not delete or overwrite original user documents.
+14. Do not break existing editing, export, printing or document management.
+15. Do not redesign unrelated application screens.
+16. Do not add unnecessary AI providers.
+17. Do not introduce unnecessary dependencies.
+18. Do not make online access mandatory for features that should work offline.
+19. Do not block the main UI thread during large operations.
+20. Do not claim successful testing without actually running it.
+FINAL ACCEPTANCE REQUIREMENTS
+The upgrade is only complete when:
+• The chat can answer general questions, not just PDF questions.
+• The agent can understand both images and documents.
+• It can understand visual scenes and people for editing purposes.
+• Uploaded files automatically open in the correct supported workspace.
+• Original documents and images remain unchanged when initially opened.
+• Users can control existing editor tools through conversation.
+• The agent remembers conversations and relevant ongoing tasks.
+• The agent can explain the entire LibreDraw system.
+• It can research relevant GitHub projects and online resources.
+• It can discover and safely install or update compatible resources where supported.
+• It explains exactly what is missing when a task cannot be completed.
+• It can perform authorized administrative diagnostics and repairs.
+• The Extract banner's functionality is available inside chat.
+• Existing PDF rendering problems are investigated and corrected.
+• All changes are tested against actual application functionality.
+FINAL REPORT
+Provide:
+1. Exact files created.
+2. Exact files modified.
+3. Root causes of the PDF opening problems.
+4. How original-first loading is implemented.
+5. How image and people understanding works.
+6. How automatic file routing works.
+7. How memory is stored and retrieved.
+8. How online research works.
+9. How skill and model installation works.
+10. How administrative permissions work.
+11. How missing capabilities are explained.
+12. Tests actually executed and their results.
+13. Any remaining limitations and exact requirements to finish them.
+FINAL INSTRUCTION: Make LibreDraw's existing AI chat the intelligent central assistant and authorized control layer for the entire application. It must understand, explain, research, remember, diagnose and execute real tasks across the complete system. It must never pretend to have capabilities it does not have, and it must always explain what is required to make an unavailable capability work.

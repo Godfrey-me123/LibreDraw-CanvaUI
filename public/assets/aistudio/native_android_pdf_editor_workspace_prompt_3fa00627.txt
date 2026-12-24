@@ -1,0 +1,202 @@
+# TASK: Redesign Native Android PDF Editing Workspace
+
+Redesign the existing PDF editing workspace to provide a professional experience similar to Microsoft Word, WPS Office and LibreOffice Draw.
+
+The current PDF editing engine works well. The problem is the preview interface and document navigation.
+
+**Preserve all existing editing functionality. Only improve the workspace, preview, toolbars and navigation.**
+
+## 1. FULL-PAGE PDF PREVIEW
+
+- Display the actual PDF immediately when opened.
+- Fit the complete page within the available screen width and height.
+- Preserve the original PDF aspect ratio.
+- Centre the page horizontally.
+- Display the entire page without cropping.
+- Use a subtle grey workspace surrounding the white PDF page.
+- Avoid excessive empty space.
+- Render documents sharply and clearly.
+- Support multiple pages with vertical scrolling.
+
+The PDF should look like a real document opened in Word or WPS, not a floating document fragment.
+
+## 2. PROFESSIONAL TOOLBARS
+
+Create a compact top toolbar containing:
+
+- Back / Close.
+- Document name.
+- Undo.
+- Redo.
+- Edit mode.
+- More options.
+
+Provide accessible document actions:
+
+- Save.
+- Save As.
+- Export PDF.
+- Share.
+- Print.
+
+Use compact icons and professional spacing. Toolbars must not unnecessarily cover the document.
+
+## 3. PINCH-TO-ZOOM
+
+Implement smooth two-finger zoom gestures.
+
+- Pinch outward to zoom in.
+- Pinch inward to zoom out.
+- Zoom around the midpoint between the user's fingers.
+- Support high zoom levels for precise editing.
+- Provide Fit Page and Fit Width controls.
+- Preserve the current viewing position when appropriate.
+
+Remove the oversized floating zoom control from the existing interface.
+
+## 4. FREE DOCUMENT PANNING
+
+When zoomed in, allow users to move the document freely:
+
+- Left.
+- Right.
+- Up.
+- Down.
+
+Requirements:
+
+- Inspect any part of the PDF page.
+- Move between distant document areas.
+- Maintain smooth navigation.
+- Prevent the document from becoming inaccessible.
+- Support multiple pages.
+- Avoid interfering with object selection and text editing.
+
+## 5. STRICT DOCUMENT LAYOUT PRESERVATION
+
+This is a critical requirement.
+
+Zooming and panning must NEVER modify the actual PDF document.
+
+They must not change:
+
+- Page dimensions.
+- Page orientation.
+- Text positions.
+- Image positions.
+- Object coordinates.
+- Font sizes.
+- Margins.
+- Object dimensions.
+- Original formatting.
+- Relationships between objects.
+
+Implement a separate viewing transformation system.
+
+Maintain clear separation between:
+
+1. Original PDF coordinates.
+2. Screen coordinates.
+3. Zoom transformations.
+4. Pan transformations.
+5. Editing-object coordinates.
+
+All editing and replacement operations must continue using the original PDF coordinate system.
+
+Zooming and panning must never modify the underlying PDF geometry.
+
+## 6. EDITING EXPERIENCE
+
+Preserve the existing working PDF editing engine.
+
+In edit mode:
+
+- The entire PDF remains accessible.
+- Tapping existing text activates its editing controls.
+- Tapping images selects them for replacement.
+- Selection boundaries appear when objects are selected.
+- Editing controls appear contextually.
+- Text and image replacement retain existing functionality.
+- Selection handles remain accurately positioned at every zoom level.
+
+Do not interfere with existing font detection, text extraction, object replacement or PDF export functionality.
+
+## 7. TOUCH INTERACTION
+
+Implement reliable gesture priorities:
+
+- Two fingers: zoom and pan.
+- One finger on empty workspace: navigate the document.
+- One finger on an object in edit mode: select or edit the object using existing interaction rules.
+- Text-editing mode: allow normal cursor positioning and text selection.
+- Selection handles: allow precise object manipulation.
+
+Prevent conflicts between document navigation, object selection and text editing.
+
+## 8. MULTI-PAGE NAVIGATION
+
+- Display all PDF pages in their correct order.
+- Support vertical scrolling.
+- Provide compact page navigation.
+- Display current page and total pages.
+- Allow moving between pages without losing editing state.
+- Keep page boundaries clear.
+
+## 9. VISUAL DESIGN
+
+Use a clean, professional document-editor appearance.
+
+- White PDF pages.
+- Neutral grey surrounding workspace.
+- Compact top toolbar.
+- Contextual editing toolbar.
+- Properly sized icons.
+- Responsive Android layout.
+- No unnecessary floating panels.
+- No oversized zoom controls.
+- No overlapping navigation elements.
+- No excessive white space.
+
+## 10. STRICT PROJECT PROTECTION
+
+- Do not rebuild the application.
+- Do not rewrite the PDF editing engine.
+- Do not modify existing font detection.
+- Do not modify text or image replacement logic.
+- Do not change PDF object coordinates.
+- Do not modify existing export logic unless a demonstrated integration issue requires it.
+- Do not remove existing features.
+- Do not modify unrelated screens or database logic.
+- Reuse existing project components wherever possible.
+
+## 11. TESTING AND ACCEPTANCE CRITERIA
+
+Use the same PDF that currently demonstrates the preview problem.
+
+Verify:
+
+1. PDF opens with a complete page preview.
+2. Page fits the screen correctly.
+3. Pinch-out zooms in.
+4. Pinch-in zooms out.
+5. Zoom focuses around the finger midpoint.
+6. Zoomed document moves freely in all directions.
+7. User can locate and edit any document area.
+8. Text selection works at different zoom levels.
+9. Image replacement still works.
+10. Selection handles remain correctly aligned.
+11. Save and Export PDF still work.
+12. Original page dimensions and untouched object positions remain unchanged.
+13. Multi-page navigation works.
+
+Compare the exported PDF against the original to verify that viewing operations never alter document geometry.
+
+## FINAL EXPECTED RESULT
+
+The application should open PDFs like a professional Android document editor.
+
+The user sees a complete page immediately, can zoom into any area, move freely around the document, select and replace individual objects, edit text and save or export the result.
+
+**The existing editing functionality must remain intact. The redesign must improve the user experience without sacrificing editing accuracy or changing the original document layout.**
+
+Implement, compile and test the changes. Report the exact files modified and any remaining limitations.

@@ -1,0 +1,15 @@
+{
+  "id": "background-replacement",
+  "name": "Background Removal & Replacement",
+  "version": "1.0.0",
+  "description": "Removes image/page backgrounds, applies solid colors, blur, or transparency, and restores original backgrounds.",
+  "category": "Background",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["remove_background"],
+  "optionalTools": ["change_removed_bg_color", "set_page_bg_color", "set_background_blur", "set_transparent_background", "restore_original_background"],
+  "dependencies": [],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["background", "transparent", "cutout", "bg", "blur background", "white background", "remove bg", "replace background", "backdrop"]
+}

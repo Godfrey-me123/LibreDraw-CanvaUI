@@ -1,0 +1,301 @@
+LIBREDRAW MASTER IMPLEMENTATION PROMPT
+MAGIC STUDIO • GEMINI • MOBILESAM • LAMA • PADDLEOCR • ML KIT • PDF REPAIR • CRASH/STABILITY FIX
+
+ROLE
+Work as a coordinated team of senior Android/Kotlin, Jetpack Compose, PDF, computer-vision, OCR, ONNX, performance and QA engineers. Inspect and upgrade the EXISTING LibreDraw source project. Do not rebuild from scratch, replace working features unnecessarily, or redesign unrelated screens. The user wants overall control: AI assists, but the user can draw, select, correct, resize, brush, sample colors, preview, accept, reject and undo.
+
+PROJECT FACTS
+- Native Android/Kotlin/Jetpack Compose PDF and image editor.
+- Magic Studio already works reasonably well; preserve its working behavior.
+- Gemini is already integrated. Reuse its existing client/configuration. Do not add Ollama, Qwen or another general-purpose AI client.
+- MobileSAM has already been uploaded/imported. Reuse existing ONNX model manager and segmentation engine; validate the actual encoder/decoder pair and inference.
+- LaMa is intended to be imported as `lama_fp32.onnx`. Inspect its real tensor signature and preprocessing; do not assume shapes, tensor names or mask polarity.
+- Google ML Kit OCR is available/integrated. Keep it.
+- Add PaddleOCR as a second local OCR engine using compatible ONNX detection and recognition models.
+- Existing PDF parser, renderer, layer model, table reconstruction, export and print code must be inspected and reused.
+
+NON-NEGOTIABLE WORK RULES
+1. Inspect the actual source project first. An APK can help inspect packaged dependencies but is not source code and cannot replace source inspection.
+2. Trace existing classes and source-of-truth for PDF parsing/rendering, canvas, coordinate transforms, layers, Magic Studio, Gemini, MobileSAM, LaMa/OpenCV, ML Kit, table reconstruction, export/print and background jobs.
+3. Identify actual crash logs/root causes and PDF rendering root causes. Do not guess.
+4. Reuse existing components. Do not create duplicate AI clients, selection engines, model registries, document models or renderers.
+5. Preserve all unrelated features, navigation, labels, data and workflows.
+6. Implement real functionality. No placeholder buttons, fake AI, hard-coded masks or simulated success.
+7. Work in small testable stages. Build and test after each major stage.
+8. Preserve original source data. Destructive operations must be transactional and undoable where possible.
+9. Report exact files changed, tests run and actual results. Do not claim completion from compilation alone.
+
+PART A — COORDINATED TEAM AND TASK ORCHESTRATION
+
+Create or improve one central job coordinator using the current architecture. Each job must have a unique ID, document/page/region scope, priority, cancellation token, stage, progress, typed result, warnings and provenance. Avoid conflicting edits to the same document. Suppress duplicate rapid taps. Bound concurrency according to available memory. Each stage validates its output before passing it to the next stage. Preserve valid partial results if a later stage fails.
+
+Use these specialist responsibilities and handoffs:
+
+1. Native PDF parser: extract existing text, fonts, vectors, images, annotations, page geometry and color-space metadata first. Prefer native PDF content over OCR. Preserve original objects and coordinates.
+2. Google ML Kit: fast OCR for ordinary supported scripts. Return blocks, lines, elements, geometry and confidence. Do not run unnecessarily on pages with reliable native text.
+3. PaddleOCR: advanced local OCR. Detection finds text regions; recognition reads detected crops. Use the exact matching model configuration, normalization, resize/padding, channel order, dictionary, CTC decoding and postprocessing for the downloaded model version.
+4. Gemini: semantic understanding, object/content classification, user instruction interpretation, scene/layout understanding, identifying likely table/photo/logo/signature/stamp/decorative text and proposing regions. Gemini is NOT a pixel-accurate segmentation engine. Validate its structured output and bounds. Reuse existing integration; show network/quota/timeout errors and keep local/manual work usable offline.
+5. MobileSAM: pixel-level segmentation from user point/box prompts or a Gemini-proposed region. Validate encoder/decoder signatures, preprocessing, embedding, decoder inputs, mask output and postprocessing. If it fails, retain the user's manual selection.
+6. LaMa: repair/fill only the region specified by a removal mask. Not OCR, detection or segmentation. Inspect actual ONNX input/output contract and mask polarity.
+7. OpenCV: local mask morphology, color sampling, contours, compositing, transforms, clone operations and suitable inpainting fallback.
+8. Table/layout engine: combine native PDF vector/text geometry and OCR to reconstruct rows, columns, cells, merged cells, borders, fills, alignment and reading order.
+9. Validator: check bounds, masks, geometry, missing/duplicated text, visual artifacts, colors, layer overlap and quality. Flag uncertainty; do not silently commit invalid results.
+
+Recommended pipeline (only run necessary stages):
+Input/document inspection → native PDF parsing → layout analysis → OCR if needed → Gemini semantic interpretation if needed → user confirmation/manual correction → MobileSAM segmentation if needed → mask validation/refinement → requested operation → LaMa/OpenCV repair if requested → layer/document update → preview/quality validation → export/reopen validation.
+
+Do not call every engine for every task. A clone stroke must not call Gemini, MobileSAM or LaMa. Native text editing must not invoke OCR unnecessarily. Manual rectangle selection must work without AI.
+
+Use typed handoff results adapted to existing models:
+- DocumentInspectionResult: page geometry, native elements, images, fonts, color spaces and warnings.
+- OcrResult: engine, text, line/word geometry, confidence, language/script and source page.
+- SceneUnderstandingResult: validated labels, semantic regions, suggested actions, confidence and provenance.
+- SelectionResult: source-coordinate path, mask, bounds, mode and origin.
+- InpaintingResult: repaired pixels, exact bounds, model ID, preprocessing/mask metadata and validation.
+- LayerOperationResult: created/updated layer IDs, transforms and undo transaction.
+- PdfRenderDiagnostic: page, object type, bounds, color space, alpha/blend state and failure details.
+All coordinates must declare coordinate space. All bitmap/tensor objects need explicit ownership and lifecycle. Do not share mutable buffers across concurrent jobs.
+
+PART B — MAGIC STUDIO: USER CONTROL
+
+Keep tap/object quick selection and all current working tools. Add:
+
+1. Rectangle marquee: press-drag, live outline, visible corner and edge handles, move, resize, confirm/cancel, add/subtract modes.
+2. Freehand lasso: finger/stylus drawing, live path, close/finish, smoothing, undo stroke and cancel.
+3. Polygon lasso: tap vertices, connecting lines, finish/close, undo last point, cancel.
+4. Brush selection: adjustable size/hardness, add/subtract, erase selected mask, undo/redo.
+5. Selection actions: select subject, select background, invert, clear/deselect, select all where suitable, union/add, subtract, intersect, feather, expand, contract and refine edge.
+6. Show selection overlay/boundary clearly without changing source pixels.
+
+Coordinate and gesture correctness:
+- Store selection paths/masks in document/source coordinates, never screen coordinates.
+- Correctly map input through zoom, pan, page scaling, crop box and rotation.
+- Keep masks aligned after zoom/pan.
+- Explicit active-tool state and gesture ownership. Prevent selection gestures from accidentally panning, dragging layers or editing text.
+- Preserve pinch zoom and two-finger pan.
+- Keep handles and brush cursor usable at every zoom.
+- Add undo/redo for selection and edits.
+
+Object lifting and transforms:
+- Lift/extract selected original pixels to a separate transparent layer.
+- Preserve pixel detail, alpha and edge quality; do not regenerate when original pixels can be preserved.
+- Move, resize, rotate, duplicate, copy, paste, reorder and delete.
+- Bounding box must have corner/edge handles. Keep selection boundary distinct from layer bounds.
+- Support proportional resize/aspect lock and numeric dimensions where appropriate.
+- Keep original recoverable and support undo.
+
+Background operations:
+- Select subject/background and invert.
+- Remove background to transparency.
+- Replace with solid or sampled color, image or existing document content.
+- Preview before commit.
+- Use Gemini for semantic guidance, MobileSAM for pixel mask.
+- Use LaMa/OpenCV only to repair the exact removed area when requested.
+- Preserve foreground edges, hair, thin details, signatures, logos and stamps.
+- Do not automatically commit destructive AI results; require user acceptance.
+
+Clone/heal:
+- Photoshop-like clone brush: user selects source point, paints destination.
+- Show source marker and brush cursor.
+- Adjustable size, hardness, opacity and aligned/fixed sampling mode.
+- Predictable source-to-destination mapping, undo/redo.
+- Ordinary clone must copy/blend sampled pixels; do not invoke AI models for every stroke.
+- Do not call simple copying “healing” unless a real healing algorithm is implemented.
+
+Color picker:
+- Eyedropper samples actual page/source pixel, excluding selection overlay and UI chrome.
+- Display sampled color; apply to fill/background/brush.
+- Support alpha where applicable.
+- Tolerance/feather for color-based selection if supported.
+- Keep source unchanged until commit.
+
+Reconstruction:
+- Remove object and repair background, replace with color/image, or reconstruct selected region.
+- Exact mask restriction; padding only as technically needed.
+- Preview, accept, reject, retry, undo.
+- If multiple objects are in region, let user refine rather than silently merge.
+
+PART C — DECORATIVE AND ARTISTIC TEXT
+Classify content as native editable text, decorative/display typography, vector-outlined text, raster-embedded text, or logo/graphic resembling text.
+Preserve decorative lettering appearance: shape, outline, fill, shadows, spacing, rotation, distortion and effects. Do not substitute a generic body font. If native font/text data exists, preserve it. If text is outlined or embedded in artwork, preserve it as a vector/raster object and allow object transforms; do not falsely claim full text editing. Avoid duplicate OCR text over original text/artwork.
+
+PART D — OCR ENGINES AND MODEL IMPORT
+
+Provide OCR modes:
+- Automatic: native PDF text first; ML Kit for fast OCR; PaddleOCR for complex/difficult pages or user-requested advanced OCR.
+- Quick: ML Kit.
+- Advanced: PaddleOCR.
+- Compare: run both only when requested or when resolving uncertain text.
+
+Do not run both OCR engines on every page by default. OCR only needed pages/regions. Use tiles for large pages. Deduplicate OCR/native text. Preserve text geometry and confidence. Let users correct text and bounding boxes. OCR is not table reconstruction.
+
+PaddleOCR model import:
+- Support compatible PP-OCR mobile ONNX detection and recognition packages as separate roles.
+- Support ZIP/TAR archive import safely, or clearly support selecting extracted files if archive import is not implemented.
+- Extract to app-private storage. Block path traversal, malformed archives, unexpected file types and excessive expansion/decompression bombs.
+- Preserve configuration/YAML and character dictionary files required by that exact model.
+- Keep detection and recognition in separate folders; both archives may contain a file named `inference.onnx`.
+- Inspect ONNX input/output names, shapes, types and dynamic dimensions. Validate ONNX Runtime session creation and real smoke inference.
+- Never mark Ready from filename/file size alone. Status: Missing, Importing, Validating, Ready, Failed or Incompatible.
+- Do not assume every PP-OCR export uses identical preprocessing or decoding. Follow the exact model release.
+- Keep model source/license metadata. Do not auto-download without user consent.
+
+MobileSAM:
+- Reuse imported encoder/decoder.
+- Validate pair compatibility, sessions, signatures and real inference.
+- Support point/box prompts and manual regions.
+- If model fails, manual selection remains usable.
+
+LaMa:
+- Import `lama_fp32.onnx`.
+- Inspect actual tensor names, types, shapes, normalization and mask polarity.
+- Correctly crop/pad/resize to model requirements and restore output to original selection dimensions/coordinates.
+- Validate finite output and correct dimensions.
+- Preserve unselected pixels and foreground.
+- Use OpenCV fallback when appropriate and clearly identify fallback.
+
+PART E — PDF BLACK RENDERING, MISSING TEXT AND TABLES
+
+Critical correctness task. Find and fix actual causes in parser/render pipeline. Do not rasterize all pages as a workaround.
+
+Inspect:
+- PDFBox Android rendering and custom graphics engine.
+- Native text extraction and conversion to PdfElement.
+- DeviceGray, DeviceRGB, DeviceCMYK, ICCBased, Indexed, Separation, DeviceN, CalRGB as supported.
+- ICC profiles and CMYK conversion.
+- Alpha, soft masks, image masks, blend modes, transparency groups.
+- Graphics state save/restore, inherited state and clipping.
+- Fill/stroke colors, line widths, dashes, caps and joins.
+- Bitmap channel order, row stride and premultiplied alpha.
+- Fonts, encodings, CMaps, ToUnicode, glyph mapping and text rendering modes 0–7.
+- Text matrix, character/word spacing, horizontal scale, rise and bounds.
+- Page rotation, crop/media boxes and coordinate transforms.
+- Z-order/background overlays.
+- Table cell fills, borders, grid lines, merged cells and text.
+- Differences between thumbnail, canvas, export and print.
+
+Investigate common black/missing causes:
+- CMYK treated as RGB.
+- ICC ignored/incorrect.
+- Alpha or premultiplication errors.
+- Uninitialized paint colors.
+- Graphics state not restored.
+- Clipping path persisting.
+- Transparent/invisible text paint or zero/out-of-page bounds.
+- Font mapping failure.
+- Opaque background drawn above text.
+- Table cell fill treated as page background.
+- Exceptions swallowed and replaced by black placeholders.
+
+Repair requirements:
+- Preserve native text, vectors, images and table structures.
+- No global forced-white background or forced-black text workaround.
+- Do not flatten all PDFs.
+- Keep table fills, thin lines, borders, merged cells, text, reading order and fonts.
+- If unsupported, preserve original visual rendering and flag non-editable rather than dropping content.
+- Compare original PDFBox render, LibreDraw preview, canvas, export and print.
+- Add page/object-specific diagnostic logs without logging sensitive content or huge pixel arrays.
+
+PART F — HEAVY ANALYSIS CRASHES: STABILITY FIRST
+
+The app crashes during some heavy analysis tasks. Reproduce and identify the actual causes from stack traces/logs. Inspect OutOfMemoryError, native allocation failure, ONNX tensors/sessions, OpenCV Mat, repeated bitmap decode/copies, too many pages in memory, unbounded caches, duplicate jobs, main-thread work, lifecycle leaks, large image XObjects, model concurrency, oversized Gemini responses/retries and archive extraction.
+
+Implement:
+1. Bounded central job scheduler with priorities: interactive selection/brush, visible-page rendering, user-requested AI, background indexing.
+2. Unique job IDs and per-document/page locks where required.
+3. Duplicate-tap suppression/idempotency.
+4. Cancellation on user request, document close, page change or ViewModel clear.
+5. Bounded concurrency based on memory/device capability. Do not run OCR, Gemini, MobileSAM and LaMa on all pages simultaneously.
+6. Stage-based progress and real cancellation; no fake progress.
+7. Lazy model loading and safe session reuse. Avoid loading all models simultaneously without need.
+8. Explicit release/close of Bitmap, OpenCV Mat, OrtValue/tensor, native buffers, streams and temp files in `finally`/structured scopes.
+9. No session per brush stroke/tile. Configure ONNX threads sensibly for Android.
+10. Downsample previews; keep full-resolution source on disk. Use region decode/tiles for large images/pages.
+11. Bounded byte-based LRU caches. Do not retain all page bitmaps.
+12. Avoid repeated source copying and unnecessary ARGB conversions.
+13. Use operation deltas/tile snapshots rather than a full bitmap copy for every undo when practical.
+14. Never recycle a bitmap still used by UI or another job.
+15. Keep long operations off main thread; canvas remains responsive.
+16. Transactional result commit: prepare, validate, then atomically update layers/document.
+17. On failure/cancel discard temporary output and preserve last valid document.
+18. Prevent partially imported models from becoming Ready.
+19. No endless automatic retries.
+20. Save safe document/edit state before high-risk operations where possible.
+
+Large-document staged workflow:
+- Show low-cost preview quickly.
+- Parse metadata/native elements first.
+- Analyze visible/selected pages or regions first.
+- OCR only where needed.
+- Run Gemini only when semantic interpretation is needed.
+- Run segmentation/inpainting only for the selected region and requested operation.
+- Merge validated results incrementally.
+- Allow user to continue safe non-conflicting edits.
+- Show actual stage, page/region, progress, cancel and clear error/retry.
+- Retain completed valid stages after cancellation.
+
+PART G — UI
+Keep current visual design and navigation. Add compact contextual controls, not a wholesale redesign. User can choose automatic/manual mode, selection tool, refine mask, choose operation, preview, accept/reject/undo, transform layer, clone source, sample color, choose OCR engine, inspect model status and cancel heavy analysis.
+Make active tool state obvious. Do not make essential actions depend on hidden gestures. Use accessible hit targets. Avoid ambiguous taps.
+
+PART H — TESTS AND ACCEPTANCE
+
+Magic Studio tests:
+- Rectangle selection, each handle resize, move, commit/cancel.
+- Freehand and polygon lasso, undo point/stroke.
+- Brush add/subtract/erase.
+- Zoom/pan alignment and pinch zoom coexistence.
+- Tap selection still works.
+- Lift transparent layer, transform, duplicate, undo.
+- Background removal preserves foreground edges.
+- Replace background with sampled color/image.
+- Clone source/destination alignment and undo.
+- Eyedropper ignores overlays.
+- LaMa restricted to mask.
+- Gemini unavailable and MobileSAM failure preserve manual work.
+- Cancel long task without corruption.
+
+OCR tests:
+- ML Kit and PaddleOCR on English and Swahili Latin-script pages.
+- Detection/recognition model pair import and inference.
+- Missing/incompatible model, malformed archive and oversized archive.
+- Geometry, reading order, confidence and duplicate suppression.
+- Large pages tiled.
+- Rotation/crop alignment.
+
+PDF tests:
+- Native text with embedded/non-embedded fonts.
+- Decorative/outlining text.
+- Tables with thin borders, colored headers, merged cells and light/dark fills.
+- CMYK and ICC images.
+- Transparency, soft masks and clipping.
+- Rotated/cropped pages.
+- Scanned and mixed pages.
+- Compare original, thumbnail, canvas, export and print.
+
+Stability tests:
+- Large image and multi-page PDF.
+- Rapid repeated analysis taps.
+- Cancel during OCR/Gemini/MobileSAM/LaMa.
+- Switch page/close document during job.
+- Concurrent model requests.
+- Low-memory device, repeated open/close and cache eviction.
+- Interrupted model import.
+- Confirm bounded memory, no native leaks, no crash and no corrupt document.
+
+ACCEPTANCE
+Complete only when manual selection, transforms, clone and color picker work; existing Magic Studio remains intact; model handoffs are validated; PaddleOCR import and inference work; LaMa uses its real model contract; black/missing PDF content and tables have verified root-cause fixes; heavy-task crash is reproduced and fixed; cancellation/resource use are bounded; preview/export/print are consistent; unrelated features remain unchanged.
+
+DELIVERABLES
+1. Root causes for each reproduced crash and PDF defect.
+2. Clear engine/team handoff map showing which engine does each task and how outputs are passed.
+3. Exact files changed and reason.
+4. Model import formats, folder structure, validation and status for MobileSAM, LaMa and PaddleOCR.
+5. Magic Studio manual controls and gesture behavior.
+6. Memory/concurrency limits and performance strategy.
+7. Tests run with actual results and remaining failures.
+8. Build output and installable APK only after successful tests.
+9. Explicit list of limitations and why.
+
+FINAL INSTRUCTION
+Implement the working changes in the existing source project. Do not stop at a proposal or mock-up. Prioritize crash prevention, correct PDF rendering and user-controlled editing over optional polish. Keep original document content recoverable. Work in small, testable stages and do not claim unverified success.

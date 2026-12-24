@@ -1,0 +1,343 @@
+LIBREDRAW — BUILD AN INTELLIGENT CONVERSATIONAL AI DOCUMENT AND IMAGE EDITOR
+
+MAIN OBJECTIVE
+
+Integrate a fully functional conversational AI assistant into the existing LibreDraw Android application.
+
+Users must be able to chat naturally with LibreDraw and instruct it to edit PDFs, scanned documents, flattened PDFs, photographs and other supported images.
+
+The assistant must understand instructions, inspect the current document, choose appropriate existing tools, execute editing operations and show the results.
+
+This is not a chatbot that merely gives instructions.
+
+It must be an AI agent capable of controlling LibreDraw's existing editing functionality through properly implemented application tools.
+
+Do not rebuild LibreDraw.
+
+Preserve all existing working features and architecture.
+
+PHASE 1 — CREATE THE AI CHAT EDITOR
+
+Add a new accessible feature called:
+
+"AI Chat Editor"
+
+Integrate it into the existing editor interface.
+
+The interface must support:
+
+- Natural-language conversations.
+- Text input.
+- Sending messages.
+- Conversation history.
+- Current document context.
+- Current page context.
+- Selected object context.
+- Attachment and image input.
+- Progress indicators.
+- Tool execution status.
+- Results and error messages.
+- Undo and redo.
+- Clear conversation without deleting document changes.
+
+The document should remain accessible while the chat panel is open.
+
+Support an adjustable chat panel suitable for Android phones and tablets.
+
+Do not replace the existing document editor.
+
+PHASE 2 — GEMINI AS THE REASONING ENGINE
+
+Use the existing Gemini integration.
+
+Do not create a competing AI provider or duplicate Gemini configuration.
+
+Gemini must receive relevant context about:
+
+- Current document.
+- Current page.
+- Page dimensions.
+- Available editable elements.
+- Text content and coordinates.
+- Image objects.
+- Existing layers.
+- Selection state.
+- Available application tools.
+- Previous operations in the current editing session.
+
+When a user sends an instruction, Gemini must determine:
+
+1. What the user wants.
+2. Which document or page is involved.
+3. Which object or region is targeted.
+4. Which editing tools are required.
+5. The correct execution sequence.
+6. Whether clarification is necessary.
+7. Whether user approval is required.
+
+Use structured tool calls rather than allowing Gemini to execute arbitrary code.
+
+PHASE 3 — CREATE A CENTRAL TOOL REGISTRY
+
+Expose the existing LibreDraw editing capabilities through a controlled tool registry.
+
+The registry must discover available tools from the actual application implementation.
+
+Provide tool descriptions, argument schemas, validation and execution handlers.
+
+Expose tools for:
+
+Document operations
+
+- Open document.
+- Inspect document.
+- Navigate pages.
+- Read page dimensions.
+- Get page content.
+- Search document.
+- Extract text.
+- Export PDF.
+- Save and Save As.
+
+Text operations
+
+- Select text.
+- Replace text.
+- Insert text.
+- Delete text.
+- Change font.
+- Change font size.
+- Change colour.
+- Change alignment.
+- Move text.
+- Resize text boxes.
+
+Object operations
+
+- Select object.
+- Move object.
+- Resize object.
+- Rotate object.
+- Duplicate object.
+- Delete object.
+- Replace image.
+- Change image background.
+- Reorder layers.
+
+Image processing
+
+- Crop.
+- Rotate.
+- Resize.
+- Adjust brightness.
+- Adjust contrast.
+- Sharpen.
+- Remove background.
+- Enhance image.
+- Clone pixels.
+
+AI operations
+
+- OCR using PaddleOCR and existing ML Kit fallback.
+- Pixel-level segmentation using MobileSAM.
+- Background reconstruction using LaMa.
+- Semantic object identification using Gemini.
+- Region reconstruction.
+- Table understanding.
+- Document layout analysis.
+
+Selection operations
+
+- Rectangle selection.
+- Freehand lasso.
+- Polygon selection.
+- Brush selection.
+- Add selection.
+- Subtract selection.
+- Invert selection.
+- Refine mask.
+- Extract object into a transparent layer.
+
+Only expose tools that actually exist and work.
+
+Do not register placeholder tools.
+
+PHASE 4 — IMPLEMENT THE AGENT EXECUTION ENGINE
+
+Implement a controlled multi-step execution engine.
+
+Example:
+
+User:
+"Remove the blue stamp in the bottom-right corner but preserve the signature."
+
+Execution:
+
+1. Identify the current page.
+2. Analyse the page using Gemini.
+3. Locate the stamp and signature.
+4. Use OCR or visual understanding if necessary.
+5. Use MobileSAM to generate an accurate stamp mask.
+6. Check that the signature is outside the removal mask.
+7. Use LaMa to reconstruct the background.
+8. Preview the result.
+9. Allow acceptance or rejection.
+10. Commit the result as an undoable operation.
+
+Another example:
+
+User:
+"Change the name from Peter John to Michael James."
+
+Execution:
+
+1. Locate the exact text.
+2. Determine whether the PDF contains editable text or flattened pixels.
+3. If editable, replace the text using the native text engine.
+4. If flattened, use OCR to locate the text and reconstruct its background.
+5. Insert replacement text using appropriate font, size, alignment and coordinates.
+6. Show the result for approval.
+
+Do not assume every PDF contains editable text.
+
+Do not rasterize an entire document when a local edit is sufficient.
+
+PHASE 5 — CONVERSATIONAL MEMORY AND CONTEXT
+
+The assistant must remember the editing conversation within the active document session.
+
+Example:
+
+User: Remove the logo.
+
+Assistant: The logo has been removed. Preview is ready.
+
+User: Put the new logo in its place.
+
+Assistant: Understands the original location and inserts the replacement.
+
+User: Make it slightly smaller.
+
+Assistant: Adjusts the same replacement logo.
+
+User: Undo that.
+
+Assistant: Reverses the last resize operation.
+
+Maintain a structured operation history.
+
+Do not rely only on conversation text to reconstruct document state.
+
+Use actual document element IDs, layer IDs, coordinates and operation records.
+
+PHASE 6 — VISUAL FEEDBACK AND INTERACTIVE PREVIEWS
+
+After an operation, provide:
+
+- Before and after preview.
+- Changed region.
+- Tools used.
+- Success or failure.
+- Accept.
+- Reject.
+- Undo.
+- Retry.
+- Further instructions.
+
+Allow the user to tap a document region and then describe what to do with it.
+
+For example:
+
+"Change this text to red."
+
+The assistant must receive the tapped element or region as context.
+
+Support follow-up instructions without requiring the user to repeat the selection.
+
+PHASE 7 — SAFETY AND DOCUMENT INTEGRITY
+
+Never silently overwrite the original document.
+
+Maintain:
+
+- Original document reference.
+- Editable working state.
+- Operation history.
+- Undo/redo state.
+- Layer information.
+- Export state.
+
+Require confirmation before destructive operations that cannot reliably be reversed.
+
+Validate coordinates and document bounds before tool execution.
+
+Prevent accidental edits to unrelated objects.
+
+Do not report success until the actual editing engine confirms the result.
+
+PHASE 8 — ERROR HANDLING
+
+When a tool is unavailable, explain what is missing.
+
+When an operation fails:
+
+- Preserve the original document.
+- Record the actual error.
+- Do not continue dependent operations blindly.
+- Offer a supported alternative where possible.
+
+Prevent duplicate execution when the user sends the same instruction twice.
+
+Support cancellation of long-running AI operations.
+
+Keep intensive processing away from the Android main thread.
+
+PHASE 9 — TESTING
+
+Test complete conversational workflows:
+
+1. Remove an object from a flattened image.
+2. Replace text in an editable PDF.
+3. Replace text in a flattened PDF.
+4. Remove a background.
+5. Insert and resize a replacement logo.
+6. Reconstruct a table background.
+7. Change text colour.
+8. Move an image.
+9. Perform multiple consecutive editing instructions.
+10. Undo and redo conversational operations.
+11. Cancel an AI operation.
+12. Save and reopen the edited document.
+
+Test on actual Android devices.
+
+Verify that the agent invokes real application tools rather than returning simulated results.
+
+STRICT RULES
+
+- Preserve the existing LibreDraw architecture.
+- Preserve Gemini integration.
+- Reuse existing working tools.
+- Do not create duplicate editing engines.
+- Do not create a chatbot that only explains how to edit.
+- Do not use fake tool execution.
+- Do not remove manual editing controls.
+- Do not automatically overwrite original documents.
+- Do not execute arbitrary code generated by Gemini.
+- Implement one phase at a time.
+- Compile and test after each phase.
+
+FINAL REPORT
+
+Report:
+
+1. New source files.
+2. Modified source files.
+3. Registered application tools.
+4. Gemini integration changes.
+5. Actual editing workflows tested.
+6. Undo/redo verification.
+7. Android performance results.
+8. APK build result.
+
+Begin with inspecting the existing Gemini integration and available editing tools. Build the tool registry before implementing conversational execution.

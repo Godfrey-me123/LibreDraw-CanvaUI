@@ -1,0 +1,15 @@
+{
+  "id": "image-editing",
+  "name": "Image Editing",
+  "version": "1.0.0",
+  "description": "Moves, resizes, rotates, crops, adjusts brightness/contrast/sharpness, and changes opacity of images and pages.",
+  "category": "Images",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["image/png", "image/jpeg", "image/webp", "application/pdf"],
+  "requiredTools": ["get_page_content", "adjust_image"],
+  "optionalTools": ["sharpen_image", "enhance_image", "flip_element", "export_transparent_png", "move_resize_element", "change_opacity", "crop_page", "rotate_page", "duplicate_element"],
+  "dependencies": [],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["brightness", "contrast", "sharpen", "crop", "rotate", "resize", "smaller", "larger", "bigger", "move", "image", "photo", "logo", "opacity", "enhance", "saturat"]
+}

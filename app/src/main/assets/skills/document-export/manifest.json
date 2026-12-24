@@ -1,0 +1,15 @@
+{
+  "id": "document-export",
+  "name": "Document Export & Saving",
+  "version": "1.0.0",
+  "description": "Saves working drafts safely and exports edited documents to PDF without overwriting originals silently.",
+  "category": "Export",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["save_document", "export_pdf"],
+  "optionalTools": ["export_transparent_png", "compare_with_original", "inspect_document", "navigate_page", "rotate_page", "duplicate_page"],
+  "dependencies": [],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["save", "export", "pdf", "download", "share", "output", "finish", "done", "backup", "snapshot"]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "quality-inspection",
+  "name": "Quality Inspection",
+  "version": "1.0.0",
+  "description": "Runs visual diff validation and checks for missing regions, overlaps, contrast issues, or lost signatures.",
+  "category": "QA",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["get_page_content"],
+  "optionalTools": ["run_visual_diff_qa", "inspect_document", "check_tool_status"],
+  "dependencies": ["pdf-understanding"],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["check", "verify", "quality", "qa", "compare", "diff", "missing", "review", "audit", "validate", "error", "issue"]
+}

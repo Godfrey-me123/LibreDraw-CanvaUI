@@ -1,0 +1,15 @@
+{
+  "id": "layer-management",
+  "name": "Layer Management",
+  "version": "1.0.0",
+  "description": "Organizes z-order, groups, aligns, locks, duplicates, and selects layers cleanly.",
+  "category": "Layout",
+  "entryFile": "SKILL.md",
+  "supportedMimeTypes": ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+  "requiredTools": ["get_page_content", "reorder_layer"],
+  "optionalTools": ["flip_element", "update_shape", "restore_deleted_element", "select_element", "select_all_elements", "invert_selection", "duplicate_element", "align_selected", "group_selected", "ungroup_selected", "toggle_lock_selected", "change_opacity"],
+  "dependencies": [],
+  "enabled": true,
+  "minimumAppVersion": "1.0",
+  "activationKeywords": ["layer", "front", "back", "forward", "backward", "z-order", "stack", "behind", "above", "group", "ungroup", "lock", "unlock", "align", "center", "duplicate", "copy"]
+}
