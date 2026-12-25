@@ -3,7 +3,6 @@ package com.example.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,33 +31,34 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.viewmodel.StudioPanelTab
 
 private data class RailItem(
-    val tab: StudioPanelTab,
+    val tab: CanvaTab,
     val label: String,
     val icon: ImageVector
 )
 
 /**
  * Canva-style left vertical icon rail.
- * Selected item opens the matching studio panel; tap again to close.
+ *
+ * [activeTab] is null when no panel is open; tapping the active item reports
+ * null so the caller can close the panel.
  */
 @Composable
 fun StudioNavRail(
-    activeTab: StudioPanelTab,
-    onSelectTab: (StudioPanelTab) -> Unit,
+    activeTab: CanvaTab?,
+    onSelectTab: (CanvaTab?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val items = listOf(
-        RailItem(StudioPanelTab.ELEMENTS, "Elements", Icons.Default.Category),
-        RailItem(StudioPanelTab.TEXT, "Text", Icons.Default.TextFields),
-        RailItem(StudioPanelTab.UPLOADS, "Uploads", Icons.Default.Image),
-        RailItem(StudioPanelTab.LAYERS, "Layers", Icons.Default.Layers),
-        RailItem(StudioPanelTab.BACKGROUND, "BG", Icons.Default.Wallpaper),
-        RailItem(StudioPanelTab.PROPERTIES, "Edit", Icons.Default.Tune),
-        RailItem(StudioPanelTab.MAGIC, "Magic", Icons.Default.AutoAwesome),
-        RailItem(StudioPanelTab.CHAT, "AI Chat", Icons.Default.Chat),
+        RailItem(CanvaTab.ELEMENTS, "Elements", Icons.Default.Category),
+        RailItem(CanvaTab.TEXT, "Text", Icons.Default.TextFields),
+        RailItem(CanvaTab.UPLOADS, "Uploads", Icons.Default.Image),
+        RailItem(CanvaTab.LAYERS, "Layers", Icons.Default.Layers),
+        RailItem(CanvaTab.BACKGROUND, "BG", Icons.Default.Wallpaper),
+        RailItem(CanvaTab.PROPERTIES, "Edit", Icons.Default.Tune),
+        RailItem(CanvaTab.MAGIC, "Magic", Icons.Default.AutoAwesome),
+        RailItem(CanvaTab.CHAT, "AI Chat", Icons.Default.Chat),
     )
 
     NavigationRail(
@@ -81,9 +81,7 @@ fun StudioNavRail(
                 val selected = activeTab == item.tab
                 NavigationRailItem(
                     selected = selected,
-                    onClick = {
-                        onSelectTab(if (selected) StudioPanelTab.NONE else item.tab)
-                    },
+                    onClick = { onSelectTab(if (selected) null else item.tab) },
                     icon = {
                         Icon(
                             imageVector = item.icon,
@@ -108,7 +106,6 @@ fun StudioNavRail(
                     )
                 )
             }
-            Spacer(Modifier.weight(1f))
         }
     }
 }

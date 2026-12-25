@@ -7,22 +7,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.viewmodel.StudioPanelTab
 
 /**
- * Canva-style editor shell: left rail + optional Elements panel + canvas + floating toolbar.
+ * Canva-style editor shell: left rail + optional Elements panel + canvas.
  *
- * Drop into PdfEditorScreen when in edit mode. Pass your existing canvas as [canvasContent]
- * and optional inspector (Layers / BG / Properties / Magic / Chat) as [sidePanelContent].
+ * The rail tracks its own [CanvaTab] because ELEMENTS / TEXT / UPLOADS are
+ * insert shortcuts rather than persistent inspector panels; [sidePanelContent]
+ * is invoked with the matching [StudioPanelTab] for the remaining tabs.
+ *
+ * @param activeTab currently open rail tab, or null when everything is closed
+ * @param onSelectTab updates [activeTab]; null means "close the panel"
  */
 @Composable
 fun EditorWorkspace(
-    activeTab: StudioPanelTab,
+    activeTab: CanvaTab?,
     hasSelection: Boolean,
-    onSelectTab: (StudioPanelTab) -> Unit,
+    onSelectTab: (CanvaTab?) -> Unit,
     onInsertText: () -> Unit,
     onInsertImage: () -> Unit,
     onInsertShape: (ShapeType) -> Unit,
@@ -40,33 +45,40 @@ fun EditorWorkspace(
 
         VerticalDivider()
 
-        if (activeTab == StudioPanelTab.ELEMENTS) {
-            ElementsPanel(
-                onInsertText = {
-                    onInsertText()
-                    onSelectTab(StudioPanelTab.NONE)
-                },
-                onInsertImage = {
-                    onInsertImage()
-                    onSelectTab(StudioPanelTab.NONE)
-                },
-                onInsertShape = { type ->
-                    onInsertShape(type)
-                    onSelectTab(StudioPanelTab.NONE)
-                },
-                onClose = { onSelectTab(StudioPanelTab.NONE) }
-            )
-            VerticalDivider()
-        }
-
-        if (activeTab != StudioPanelTab.NONE &&
-            activeTab != StudioPanelTab.ELEMENTS &&
-            activeTab != StudioPanelTab.TEXT &&
-            activeTab != StudioPanelTab.UPLOADS &&
-            sidePanelContent != null
-        ) {
-            sidePanelContent(activeTab)
-            VerticalDivider()
+        when (activeTab) {
+            CanvaTab.TEXT -> LaunchedEffect(Unit) {
+                onInsertText()
+                onSelectTab(null)
+            }
+            CanvaTab.UPLOADS -> LaunchedEffect(Unit) {
+                onInsertImage()
+                onSelectTab(null)
+            }
+            CanvaTab.ELEMENTS -> {
+                ElementsPanel(
+                    onInsertText = {
+                        onInsertText()
+                        onSelectTab(null)
+                    },
+                    onInsertImage = {
+                        onInsertImage()
+                        onSelectTab(null)
+                    },
+                    onInsertShape = { type ->
+                        onInsertShape(type)
+                        onSelectTab(null)
+                    },
+                    onClose = { onSelectTab(null) }
+                )
+                VerticalDivider()
+            }
+            CanvaTab.LAYERS, CanvaTab.BACKGROUND, CanvaTab.PROPERTIES, CanvaTab.MAGIC, CanvaTab.CHAT -> {
+                if (sidePanelContent != null) {
+                    sidePanelContent(activeTab.toStudioPanelTab())
+                    VerticalDivider()
+                }
+            }
+            null -> Unit
         }
 
         Box(
@@ -77,7 +89,7 @@ fun EditorWorkspace(
             canvasContent()
 
             if (hasSelection) {
-                ContextualToolbar(
+                QuickInsertToolbar(
                     onInsertText = onInsertText,
                     onInsertShape = { onInsertShape(ShapeType.RECTANGLE) },
                     onInsertImage = onInsertImage,
@@ -90,4 +102,14 @@ fun EditorWorkspace(
             }
         }
     }
+}
+
+/** Inspector panel backing an inspector [CanvaTab]. */
+private fun CanvaTab.toStudioPanelTab(): StudioPanelTab = when (this) {
+    CanvaTab.LAYERS -> StudioPanelTab.LAYERS
+    CanvaTab.BACKGROUND -> StudioPanelTab.BACKGROUND
+    CanvaTab.PROPERTIES -> StudioPanelTab.PROPERTIES
+    CanvaTab.MAGIC -> StudioPanelTab.MAGIC
+    CanvaTab.CHAT -> StudioPanelTab.CHAT
+    else -> StudioPanelTab.NONE
 }
